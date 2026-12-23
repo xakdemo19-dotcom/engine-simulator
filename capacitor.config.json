@@ -1,0 +1,11 @@
+{
+  "appId": "com.xakdemo.enginesimulator",
+  "appName": "Engine Simulator",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#090c11"
+  }
+}

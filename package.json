@@ -1,0 +1,19 @@
+{
+  "name": "engine-simulator",
+  "version": "5.0.0",
+  "description": "Mobile 2D Engine Simulator PWA & Capacitor Android App",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p www && cp index.html www/index.html",
+    "cap:add:android": "npm run build && npx cap add android",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
