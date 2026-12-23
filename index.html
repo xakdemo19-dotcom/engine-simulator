@@ -1007,7 +1007,7 @@
       </button>
       <button class="nav-btn" data-tab="build" type="button">
         <svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2"/><path d="M8 8V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M2 12h3M19 12h3M9 18v2M15 18v2"/><path d="M9 13h6"/></svg>
-        <span id="nBuild">Мотор</span>
+        <span id="nBuild">Тюнинг</span>
       </button>
       <button class="nav-btn" data-tab="tune" type="button">
         <svg viewBox="0 0 24 24"><path d="M4 20v-7M12 20V10M20 20V4"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="20" cy="14" r="2"/></svg>
@@ -1029,7 +1029,7 @@
       // ============================================================
       const LANG = {
         ru: {
-          nDrive: 'Стенд', nBuild: 'Мотор', nTune: 'Настройка', nOpts: 'Меню',
+          nDrive: 'Стенд', nBuild: 'Тюнинг', nTune: 'Настройка', nOpts: 'Меню',
           start: 'Старт', stop: 'Стоп', crank: 'Пуск', dead: 'Стоп',
           gas: 'ГАЗ', gasHint: 'Жми / тяни', brake: 'ТОРМ',
           kmh: 'км/ч', hp: 'Л.С.', nm: 'Нм', bar: 'БАР', hlth: 'СОСТ.',
@@ -1078,7 +1078,7 @@
           msgOverrev: 'Перекрут! Сбавь обороты',
           msgDead: 'Мотор заклинил! Почини в «Настройке»',
           msgMoneyShift: 'Перекрут на понижении! −14%',
-          msgClutchSlip: 'Сцепление буксует! Прокачай в «Моторе»',
+          msgClutchSlip: 'Сцепление буксует! Прокачай в «Тюнинге»',
           msgPerfect: 'Чёткое переключение',
           msgRecord: 'Рекорд',
           msgInstalled: 'Установлено',
@@ -1086,19 +1086,22 @@
           groups: {
             air: 'Наддув и воздух',
             engine: 'ГРМ и блок',
+            cooling: 'Система охлаждения',
             exhaust: 'Выхлопная система',
             elec: 'Топливо и электроника',
             trans: 'Трансмиссия'
           },
           parts: {
             turboSize: ['Размер крыльчатки', 'Увеличивает поток воздуха и макс. буст (+0.38 бар/ур.), но добавляет инерцию/яму.'],
+            wastegate: ['Вестгейт и блоу-офф', 'Стабильный наддув на верхах, громче флаттер и сочнее сброс давления.'],
             in: ['Впуск и фильтр', 'Холодный воздух: больше кислорода, +6% момента/ур. и выразительный звук впуска.'],
-            ic: ['Интеркулер', 'Фронтальный радиатор: охлаждает сжатый воздух, снижает нагрев и риск детонации.'],
+            ic: ['Интеркулер', 'Фронтальный радиатор наддува: охлаждает сжатый воздух, снижает нагрев и детонацию.'],
             itb: ['Дроссели ITB', 'Индивидуальные дудки на цилиндр: мгновенный отклик газа и +4% момента/ур.'],
             cam: ['Распредвал', 'Злые кулачки (разрезная шестерня): пик мощности смещается к высоким оборотам.'],
             head: ['ГБЦ и клапаны', 'Портинг каналов и усиленные пружины: лучше продувка и +260 safe RPM/ур.'],
             oil: ['Сухой картер', 'Внешний маслобак: защита от отлива масла, +300 safe RPM и лучше охлаждение.'],
             cool: ['Радиатор охлаждения', 'Больше рядов и мощный вентилятор: мотор уверенно держит температуру под бустом.'],
+            oilCooler: ['Маслорадиатор', 'Отдельный радиатор масла с AN-магистралями: заметно снижает нагрев под нагрузкой.'],
             ex: ['Выпускной коллектор', 'Трубы большего сечения: ниже противодавление, пламя из выхлопа со 2 ур.'],
             fuel: ['Топливная система', 'Рейка, насос и форсунки: стабильная смесь, +3% мощности (×2 с наддувом).'],
             ign: ['Катушки зажигания', 'Индивидуальные катушки: мощная искра и повышенная стойкость к детонации.'],
@@ -1165,7 +1168,7 @@
           }
         },
         en: {
-          nDrive: 'Dyno', nBuild: 'Engine', nTune: 'Tune', nOpts: 'Menu',
+          nDrive: 'Dyno', nBuild: 'Tuning', nTune: 'Setup', nOpts: 'Menu',
           start: 'Start', stop: 'Stop', crank: 'Crank', dead: 'Dead',
           gas: 'GAS', gasHint: 'Hold / Slide', brake: 'BRK',
           kmh: 'km/h', hp: 'HP', nm: 'Nm', bar: 'BAR', hlth: 'HLTH',
@@ -1173,7 +1176,7 @@
           offTitle: 'Engine Off',
           offSub: 'Tap START and hold GAS. Rev to redline to unlock more cylinders, boost, clutch and materials.',
           deadTitle: 'Engine Blown!',
-          deadSub: 'Health hit 0%. Open Tune to repair.',
+          deadSub: 'Health hit 0%. Open Setup to repair.',
           repair: 'Repair',
           tabEngines: 'Engines', tabParts: 'Parts', tabMat: 'Materials',
           buy: 'Buy', equip: 'Equip', active: 'Active', max: 'Max',
@@ -1212,9 +1215,9 @@
           msgKnock: 'Knock! Lower timing or boost',
           msgHeat: 'Overheating! Lift off',
           msgOverrev: 'Over-rev! Shift up',
-          msgDead: 'Engine blown! Repair in Tune',
+          msgDead: 'Engine blown! Repair in Setup',
           msgMoneyShift: 'Money shift! −14%',
-          msgClutchSlip: 'Clutch slipping! Upgrade in Engine',
+          msgClutchSlip: 'Clutch slipping! Upgrade in Tuning',
           msgPerfect: 'Clean shift',
           msgRecord: 'Record',
           msgInstalled: 'Installed',
@@ -1222,12 +1225,14 @@
           groups: {
             air: 'Induction & Air',
             engine: 'Valvetrain & Block',
+            cooling: 'Cooling System',
             exhaust: 'Exhaust',
             elec: 'Fuel & Electronics',
             trans: 'Drivetrain'
           },
           parts: {
             turboSize: ['Wheel Size', 'Increases airflow and max boost (+0.38 bar/lvl), adds inertia/lag.'],
+            wastegate: ['Wastegate & BOV', 'Steadier high-RPM boost, louder flutter and crisp vent sound.'],
             in: ['Cold Air Intake', 'Higher airflow, +6% torque/lvl and stronger induction roar.'],
             ic: ['Intercooler', 'Cools compressed charge air, reducing heat and knock.'],
             itb: ['ITB Trumpets', 'Instant throttle response and +4% torque/lvl.'],
@@ -1235,6 +1240,7 @@
             head: ['Head & Valves', 'Ported runners & stiff springs: +260 safe RPM/lvl.'],
             oil: ['Dry Sump Oil', 'External oil tank: +300 safe RPM and cooler running.'],
             cool: ['Radiator & Fan', 'Better cooling core & dual fan to hold boost temps.'],
+            oilCooler: ['Oil Cooler', 'Dedicated front oil cooler with AN lines to cut heat under load.'],
             ex: ['Exhaust Header', 'Larger piping lowers backpressure; flames at Lv.2+.'],
             fuel: ['Fuel System', 'Rail & injectors: +3% HP (×2 with boost).'],
             ign: ['Ignition Coils', 'Coil-on-plug packs: stronger spark & knock margin.'],
@@ -1336,8 +1342,10 @@
 
       const PART_PRICE = {
         turboSize: 520,
+        wastegate: 310,
         in: 160, ic: 290, itb: 340,
-        cam: 260, head: 340, oil: 300, cool: 170,
+        cam: 260, head: 340, oil: 300,
+        cool: 170, oilCooler: 280,
         ex: 200,
         fuel: 250, ign: 140, ecu: 400,
         clutch: 260, gb: 380
@@ -1345,8 +1353,9 @@
       const PART_MAX = { turboSize: 4, clutch: 4, gb: 3 };
       const PART_KEYS = Object.keys(PART_PRICE);
       const PART_GROUPS = [
-        { id: 'air', keys: ['in', 'ic', 'itb'] },
-        { id: 'engine', keys: ['cam', 'head', 'oil', 'cool'] },
+        { id: 'air', keys: ['in', 'itb'] },
+        { id: 'engine', keys: ['cam', 'head', 'oil'] },
+        { id: 'cooling', keys: ['cool', 'oilCooler'] },
         { id: 'exhaust', keys: ['ex'] },
         { id: 'elec', keys: ['fuel', 'ign', 'ecu'] },
         { id: 'trans', keys: ['clutch', 'gb'] }
@@ -1549,7 +1558,7 @@
 
       const knockLim = (u = S.u, b = 0) => {
         const p = matOf('piston');
-        return 36 - b * 12 + (12.8 - S.t.afr) * 2 + u.cool * 1.6 + u.ign * 1.2 + u.ecu * 1.2 + u.ic * (b ? 2.5 : 0) + p.knock;
+        return 36 - b * 12 + (12.8 - S.t.afr) * 2 + u.cool * 1.6 + (u.oilCooler || 0) * 1.1 + u.ign * 1.2 + u.ecu * 1.2 + u.ic * (b ? 2.5 : 0) + (u.wastegate || 0) * (b ? 1.2 : 0) + p.knock;
       };
 
       function calcTorque(r, b, u = S.u) {
@@ -1630,7 +1639,9 @@
       const vibe = (p) => { if (S.opt.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
 
       function triggerInstall(slot, label, gainHp = 0) {
-        R.installAnim = { slot, label, gain: gainHp, t0: performance.now(), dur: 1550 };
+        const retTab = R.tab;
+        const retSub = R.buildSub;
+        R.installAnim = { slot, label, gain: gainHp, t0: performance.now(), dur: 1750, returnTab: retTab, returnSub: retSub };
         vibe([25, 45, 25]);
         say(`${tr('msgInstalled')}: ${label}`, 2.0);
         switchTab('drive');
@@ -2082,7 +2093,7 @@
         R.v = Math.max(0, R.v + (F - 0.38 * R.v * R.v - (R.v > 0 ? 150 + R.brk * 9200 : 0)) / 1150 * dt);
 
         const heatShield = matOf('head').heat + matOf('exhaust').heat;
-        const targetTemp = 82 + R.th * (R.rpm / 7000) * (36 + R.boost * 32 + Math.max(0, S.t.afr - 13) * 14 + R.clutchSlip * 14) - (u.cool * 10 + u.ic * R.boost * 6.5 + u.oil * 2.5 + heatShield * 0.42) * R.th;
+        const targetTemp = 82 + R.th * (R.rpm / 7000) * (36 + R.boost * 32 + Math.max(0, S.t.afr - 13) * 14 + R.clutchSlip * 14) - (u.cool * 10 + (u.oilCooler || 0) * 6.5 + u.ic * R.boost * 6.5 + u.oil * 2.5 + heatShield * 0.42) * R.th;
         R.temp += (targetTemp - R.temp) * dt * 0.08;
 
         let dmg = 0;
@@ -2704,8 +2715,8 @@
           ctx.stroke();
         }
 
-        // Front-Mount Intercooler (scales up with S.u.ic & changes coupler color)
-        if (S.u.ic > 0) {
+        // Front-Mount Intercooler (only with forced induction; scales up with S.u.ic)
+        if (S.u.ic > 0 && hasTurbo()) {
           const iw = Math.min(180, w * (0.28 + S.u.ic * 0.055));
           const ih = 13 + S.u.ic * 2.2;
           const ix = (w - iw) / 2;
@@ -2719,17 +2730,27 @@
           ctx.fillStyle = '#cbd5e1';
           ctx.fillRect(ix, iy + 3.5, iw, 1.3);
           ctx.fillRect(ix, iy + ih - 5, iw, 1.3);
-          // Cast end tanks
           ctx.fillStyle = '#94a3b8';
           ctx.beginPath();
           ctx.roundRect(ix - 11, iy - 1, 12, ih + 2, [5, 0, 0, 5]);
           ctx.roundRect(ix + iw - 1, iy - 1, 12, ih + 2, [0, 5, 5, 0]);
           ctx.fill();
-          // Silicone couplers change color per level
           const cCol = ['#2563eb', '#dc2626', '#f59e0b'][Math.min(2, S.u.ic - 1)];
           ctx.fillStyle = cCol;
           ctx.fillRect(ix - 17, iy + 3, 6, ih - 6);
           ctx.fillRect(ix + iw + 11, iy + 3, 6, ih - 6);
+        }
+
+        // Dedicated Oil Cooler Core with AN fittings
+        if ((S.u.oilCooler || 0) > 0) {
+          const ox = 16, oy = h * 0.36 + 18;
+          const ow = 26 + S.u.oilCooler * 4, oh = 16 + S.u.oilCooler * 3;
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.roundRect(ox, oy, ow, oh, 3); ctx.fill();
+          ctx.fillStyle = S.u.oilCooler >= 3 ? '#f59e0b' : '#475569';
+          for (let fy = oy + 3; fy < oy + oh - 3; fy += 3.5) ctx.fillRect(ox + 2, fy, ow - 4, 1.4);
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(ox + 4, oy - 3, 5, 3);
+          ctx.fillStyle = '#3b82f6'; ctx.fillRect(ox + ow - 9, oy - 3, 5, 3);
         }
 
         // Cold Air Intake Filter (real visual change per level 1..3)
@@ -2985,54 +3006,103 @@
         const a = R.installAnim;
         if (!a) return;
         const p = (performance.now() - a.t0) / a.dur;
-        if (p >= 1) { R.installAnim = null; return; }
+        if (p >= 1) {
+          const retTab = a.returnTab;
+          const retSub = a.returnSub;
+          R.installAnim = null;
+          if (retTab === 'build') {
+            R.buildSub = typeof retSub === 'number' ? retSub : R.buildSub;
+            switchTab('build');
+          }
+          return;
+        }
 
         const targets = {
-          turbo: [30, h * 0.72], turboSize: [30, h * 0.72], ic: [w / 2, h * 0.9], in: [24, h * 0.24],
-          cool: [w - 26, h * 0.3], ex: [w * 0.65, h * 0.84], exhaust: [w * 0.65, h * 0.84],
+          turbo: [30, h * 0.72], turboSize: [30, h * 0.72], wastegate: [30, h * 0.64],
+          ic: [w / 2, h * 0.9], in: [24, h * 0.24],
+          cool: [w - 26, h * 0.3], oilCooler: [28, h * 0.44],
+          ex: [w * 0.65, h * 0.84], exhaust: [w * 0.65, h * 0.84],
           ecu: [w - 53, 46], head: [w / 2, h * 0.32], cam: [w / 2, h * 0.32],
           piston: [w / 2, h * 0.56], rod: [w / 2, h * 0.66], fly: [w * 0.74, h * 0.75],
           clutch: [w * 0.74, h * 0.75], gb: [w * 0.78, h * 0.75],
           oil: [w - 28, h * 0.65], itb: [w / 2, h * 0.24], fuel: [w / 2, h * 0.3], ign: [w / 2, h * 0.3]
         };
         const [tx, ty] = targets[a.slot] || [w / 2, h * 0.5];
-        const moveT = Math.min(1, p / 0.58);
+        const moveT = Math.min(1, p / 0.5);
         const ease = 1 - Math.pow(1 - moveT, 3);
         const x = w / 2 + (tx - w / 2) * ease;
-        const y = h * 0.26 + (ty - h * 0.26) * ease;
+        const y = h * 0.2 + (ty - h * 0.2) * ease;
 
-        const dim = p < 0.72 ? 0.3 : 0.3 * (1 - (p - 0.72) / 0.28);
-        ctx.fillStyle = `rgba(6, 22, 46, ${dim})`;
+        // Soft dark vignette dim
+        const dim = p < 0.78 ? 0.38 : 0.38 * (1 - (p - 0.78) / 0.22);
+        ctx.fillStyle = `rgba(6, 14, 28, ${dim})`;
         ctx.fillRect(0, 0, w, h);
 
-        if (p < 0.62) {
+        // Energy guide beam
+        if (p < 0.55) {
           ctx.save();
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-          ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 2.4; ctx.setLineDash([6, 5]);
+          ctx.lineDashOffset = -p * 60;
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
           ctx.restore();
         }
-        if (p >= 0.54) {
-          const rp = (p - 0.54) / 0.46;
-          ctx.strokeStyle = `rgba(255, 200, 100, ${1 - rp})`;
-          ctx.lineWidth = 4 * (1 - rp) + 1;
-          ctx.beginPath(); ctx.arc(tx, ty, 12 + rp * 58, 0, Math.PI * 2); ctx.stroke();
+
+        // Rotating precision lock-on scanner ring
+        const lockA = p * Math.PI * 3.5;
+        const ringR = p < 0.5 ? 28 - ease * 8 : 20 + ((p - 0.5) / 0.5) * 34;
+        const ringAlpha = p < 0.72 ? 0.9 : 0.9 * (1 - (p - 0.72) / 0.28);
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(lockA);
+        ctx.strokeStyle = p >= 0.5 ? `rgba(74, 222, 128, ${ringAlpha})` : `rgba(56, 189, 248, ${ringAlpha})`;
+        ctx.lineWidth = 2.2;
+        for (let i = 0; i < 4; i++) {
+          const sa = i * (Math.PI / 2);
+          ctx.beginPath(); ctx.arc(0, 0, ringR, sa, sa + 0.9); ctx.stroke();
         }
-        if (p < 0.66) {
+        ctx.restore();
+
+        // Spark burst particles on snap-in!
+        if (p >= 0.46) {
+          const rp = (p - 0.46) / 0.54;
+          const burstAlpha = Math.max(0, 1 - rp);
+          ctx.fillStyle = `rgba(255, 204, 112, ${burstAlpha})`;
+          for (let i = 0; i < 12; i++) {
+            const ang = (i * Math.PI * 2) / 12 + (i % 2) * 0.2;
+            const dist = 10 + rp * (42 + (i % 3) * 14);
+            ctx.beginPath();
+            ctx.arc(tx + Math.cos(ang) * dist, ty + Math.sin(ang) * dist, Math.max(0.8, 3.2 * (1 - rp)), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Expanding shockwave
+          ctx.strokeStyle = `rgba(255, 138, 61, ${burstAlpha * 0.85})`;
+          ctx.lineWidth = 3 * (1 - rp) + 0.8;
+          ctx.beginPath(); ctx.arc(tx, ty, 12 + rp * 54, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // Flying glowing install core
+        if (p < 0.56) {
+          ctx.fillStyle = 'rgba(255, 107, 26, 0.35)';
+          ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ff8a3d';
-          ctx.beginPath(); ctx.arc(x, y, 10 * (1 - ease * 0.25), 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff';
-          ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, 9 * (1 - ease * 0.2), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = 'rgba(10, 15, 24, 0.92)';
-        ctx.beginPath(); ctx.roundRect(w / 2 - 118, 10, 236, 42, 12); ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 107, 26, 0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
-        ctx.fillStyle = '#fff';
+
+        // Apple-style glass notification pill
+        const bw = Math.min(w - 28, 250);
+        const slideY = 10 + (p < 0.14 ? -(1 - p / 0.14) * 32 : 0);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.beginPath(); ctx.roundRect(w / 2 - bw / 2, slideY, bw, 46, 16); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
         ctx.font = '800 13px -apple-system, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(a.label, w / 2, 28);
+        ctx.fillText(a.label, w / 2, slideY + 19);
         ctx.fillStyle = '#4ade80';
-        ctx.font = '700 12px -apple-system, sans-serif';
-        ctx.fillText(a.gain > 0 ? `+${a.gain} ${tr('hp')}` : tr('msgInstalled'), w / 2, 44);
+        ctx.font = '700 11.5px -apple-system, sans-serif';
+        ctx.fillText(a.gain > 0 ? `+${a.gain} ${tr('hp')} · ${tr('msgInstalled')}` : tr('msgInstalled'), w / 2, slideY + 36);
       }
 
       // Visible Clutch Pack Assembly mounted on the flywheel
@@ -3218,34 +3288,54 @@
           const leftX = startX + (N === 1 ? blockW * 0.5 - bore * 0.92 : step * 0.5 - bore * 0.92);
           const rightX = startX + (N === 1 ? blockW * 0.5 + bore * 0.92 : blockW - step * 0.5 + bore * 0.92);
 
-          // Semi-transparent outer cast engine block silhouette framing all cylinders & crankcase!
+          // Realistic stepped cast aluminum engine block cutaway silhouette!
           const casingX = startX - 18;
           const casingW = blockW + 36;
           const casingY = topDeckY - 6;
-          const casingH = (cy + bore * 0.66) - casingY;
-          const blkGrad = ctx.createLinearGradient(casingX, casingY, casingX, casingY + casingH);
-          blkGrad.addColorStop(0, 'rgba(71, 85, 105, 0.36)');
-          blkGrad.addColorStop(0.55, 'rgba(30, 41, 59, 0.22)');
-          blkGrad.addColorStop(1, 'rgba(51, 65, 85, 0.42)');
+          const waistY = cy - bore * 0.56;
+          const botY = cy + bore * 0.64;
+          const blkGrad = ctx.createLinearGradient(casingX, casingY, casingX, botY);
+          blkGrad.addColorStop(0, 'rgba(100, 116, 139, 0.42)');
+          blkGrad.addColorStop(0.45, 'rgba(30, 41, 59, 0.24)');
+          blkGrad.addColorStop(0.75, 'rgba(51, 65, 85, 0.34)');
+          blkGrad.addColorStop(1, 'rgba(15, 23, 42, 0.5)');
           ctx.fillStyle = blkGrad;
           ctx.beginPath();
-          ctx.roundRect(casingX, casingY, casingW, casingH, 12);
+          // Upper head-deck flange
+          ctx.moveTo(casingX - 5, casingY);
+          ctx.lineTo(casingX + casingW + 5, casingY);
+          ctx.lineTo(casingX + casingW + 5, casingY + 9);
+          // Stepped cylinder waist
+          ctx.lineTo(casingX + casingW, casingY + 12);
+          ctx.lineTo(casingX + casingW, waistY);
+          // Flared lower crankcase skirt around crankshaft
+          ctx.lineTo(casingX + casingW + 10, waistY + 14);
+          ctx.lineTo(casingX + casingW + 10, botY - 8);
+          ctx.lineTo(casingX + casingW + 2, botY);
+          ctx.lineTo(casingX - 2, botY);
+          ctx.lineTo(casingX - 10, botY - 8);
+          ctx.lineTo(casingX - 10, waistY + 14);
+          ctx.lineTo(casingX, waistY);
+          ctx.lineTo(casingX, casingY + 12);
+          ctx.lineTo(casingX - 5, casingY + 9);
+          ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = 'rgba(203, 213, 225, 0.3)';
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.34)';
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          // Horizontal cast stiffening ribs across the block skirt
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-          ctx.lineWidth = 1;
-          for (let ry = topDeckY + 18; ry < cy - 8; ry += 16) {
-            ctx.beginPath(); ctx.moveTo(casingX + 4, ry); ctx.lineTo(casingX + casingW - 4, ry); ctx.stroke();
+          // Vertical cast stiffening ribs between cylinders
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1.2;
+          for (let ri = 1; ri < N; ri++) {
+            const rx = startX + step * ri;
+            ctx.beginPath(); ctx.moveTo(rx, casingY + 10); ctx.lineTo(rx, botY - 4); ctx.stroke();
           }
-          // Block mounting ears & hex bolts
-          drawHexBolt(ctx, casingX + 8, casingY + 10, 2.4, '#cbd5e1');
-          drawHexBolt(ctx, casingX + casingW - 8, casingY + 10, 2.4, '#cbd5e1');
-          drawHexBolt(ctx, casingX + 8, casingY + casingH - 10, 2.4, '#cbd5e1');
-          drawHexBolt(ctx, casingX + casingW - 8, casingY + casingH - 10, 2.4, '#cbd5e1');
+          // Engine mount ears & hex flange bolts
+          drawHexBolt(ctx, casingX + 6, casingY + 5, 2.3, '#e2e8f0');
+          drawHexBolt(ctx, casingX + casingW - 6, casingY + 5, 2.3, '#e2e8f0');
+          drawHexBolt(ctx, casingX - 2, botY - 12, 2.4, '#cbd5e1');
+          drawHexBolt(ctx, casingX + casingW + 2, botY - 12, 2.4, '#cbd5e1');
 
           // Machined Crankshaft axis rail
           ctx.strokeStyle = 'rgba(148,163,184,0.36)';
@@ -3612,9 +3702,11 @@
           });
           html += `</div></div>`;
 
-          // Wheel Size upgrade ONLY visible after installing Forced Induction!
+          // Forced induction upgrades ONLY visible after installing Forced Induction!
           if (hasTurbo()) {
             html += partCard('turboSize');
+            html += partCard('wastegate');
+            html += partCard('ic');
           }
           PART_GROUPS[0].keys.forEach((k) => { html += partCard(k); });
 
@@ -3622,7 +3714,11 @@
           html += `<div class="group-header"><span class="group-dot"></span><span>${L.groups.engine}</span></div>`;
           PART_GROUPS[1].keys.forEach((k) => { html += partCard(k); });
 
-          // Group 3: Exhaust (Style + Header)
+          // Group 3: Cooling System (dedicated!)
+          html += `<div class="group-header"><span class="group-dot" style="background:#38bdf8;"></span><span>${L.groups.cooling}</span></div>`;
+          PART_GROUPS[2].keys.forEach((k) => { html += partCard(k); });
+
+          // Group 4: Exhaust (Style + Header)
           html += `<div class="group-header"><span class="group-dot"></span><span>${L.groups.exhaust}</span></div>`;
           const exDef = L.types.exStyle;
           html += `<div class="card"><h3>${exDef.title}</h3><div class="type-grid cols-3">`;
@@ -3639,15 +3735,15 @@
             </button>`;
           });
           html += `</div></div>`;
-          PART_GROUPS[2].keys.forEach((k) => { html += partCard(k); });
-
-          // Group 4: Fuel & Electronics
-          html += `<div class="group-header"><span class="group-dot"></span><span>${L.groups.elec}</span></div>`;
           PART_GROUPS[3].keys.forEach((k) => { html += partCard(k); });
 
-          // Group 5: Drivetrain (Clutch + Gearbox)
-          html += `<div class="group-header"><span class="group-dot"></span><span>${L.groups.trans}</span></div>`;
+          // Group 5: Fuel & Electronics
+          html += `<div class="group-header"><span class="group-dot"></span><span>${L.groups.elec}</span></div>`;
           PART_GROUPS[4].keys.forEach((k) => { html += partCard(k); });
+
+          // Group 6: Drivetrain (Clutch + Gearbox)
+          html += `<div class="group-header"><span class="group-dot"></span><span>${L.groups.trans}</span></div>`;
+          PART_GROUPS[5].keys.forEach((k) => { html += partCard(k); });
         } else {
           // Materials Tab with explicit color swatches & clear effect labels
           html += `<div class="group-header"><span class="group-dot"></span><span>${L.matSection}</span></div>`;
