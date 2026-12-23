@@ -1065,6 +1065,7 @@
           volTitle: 'Громкость', slowTitle: 'Замедление (Slow-Mo)',
           fxTitle: 'Интерфейс и отклик', lblBtn: 'Фазы 4T', vibBtn: 'Вибрация',
           pwaHintTitle: 'Полный экран на телефоне',
+          installApp: 'Установить приложение',
           pwaHint: 'В Safari (iOS) или Chrome (Android) нажми «Поделиться / Меню» → «На экран Домой», чтобы игра открывалась как приложение без рамок.',
           resetTitle: 'Сброс прогресса',
           resetSub: 'Удалит монеты, открытые моторы, объём, детали и материалы.',
@@ -1200,6 +1201,7 @@
           volTitle: 'Volume', slowTitle: 'Slow-Motion',
           fxTitle: 'Display & Haptics', lblBtn: '4T Labels', vibBtn: 'Vibration',
           pwaHintTitle: 'Full-Screen Mobile App',
+          installApp: 'Install App',
           pwaHint: 'In Safari (iOS) or Chrome (Android), tap Share / Menu → "Add to Home Screen" for full-screen mode.',
           resetTitle: 'Reset Progress',
           resetSub: 'Deletes coins, unlocked engines, displacement, parts, and materials.',
@@ -3780,7 +3782,10 @@
               <button data-act="tog:vib" class="${S.opt.vib ? 'active' : ''}">${L.vibBtn}</button>
             </div>
           </div>
-          <div class="card"><h3>${L.pwaHintTitle}</h3><p>${L.pwaHint}</p></div>
+          <div class="card card-row">
+            <div class="grow"><h3>${L.pwaHintTitle}</h3><p>${L.pwaHint}</p></div>
+            ${window.__pwaPrompt ? `<button class="btn" data-act="install">${L.installApp}</button>` : ''}
+          </div>
           <div class="card card-row">
             <div class="grow"><h3>${L.resetTitle}</h3><p>${L.resetSub}</p></div>
             <button class="btn danger" data-act="reset">${R.resetArm ? L.resetConfirm : L.resetBtn}</button>
@@ -3974,6 +3979,12 @@
           }
           return;
         }
+        if (k === 'install' && window.__pwaPrompt) {
+          const p = window.__pwaPrompt; window.__pwaPrompt = null;
+          p.prompt().catch(() => {});
+          renderOpts();
+          return;
+        }
         if (k === 'lang') { S.opt.lang = a; applyLang(); renderOpts(); save(); return; }
         if (k === 'trans') { S.opt.trans = a; applyLang(); renderOpts(); save(); return; }
         if (k === 'slow') { S.opt.slow = parseFloat(a); applyLang(); renderOpts(); save(); return; }
@@ -4064,6 +4075,12 @@
       window.addEventListener('keyup', (e) => {
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { R.gasTarget = 0; el.gasPedal.classList.remove('pressed'); }
         else if (e.code === 'ArrowDown' || e.code === 'KeyS') { R.brk = 0; el.brakeBtn.classList.remove('pressed'); }
+      });
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        window.__pwaPrompt = e;
+        if (R.tab === 'opts') renderOpts();
       });
 
       document.addEventListener('visibilitychange', () => {
