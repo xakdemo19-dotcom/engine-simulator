@@ -764,6 +764,31 @@
       .cluster { padding: 6px 10px; }
       .gear-box { height: 64px; }
     }
+
+    /* ---------- Spacious Borderless Visual Polish ---------- */
+    .topbar { border-bottom-color: rgba(255,255,255,0.04); background: transparent; padding: 10px 16px; }
+    .navbar { border-top-color: rgba(255,255,255,0.05); background: rgba(9,12,17,0.92); padding: 8px 10px calc(8px + var(--safe-b)); }
+    #view-drive { padding: 4px 12px 10px; gap: 10px; }
+    .scroll-view { padding: 14px 16px 28px; gap: 12px; }
+    .stage { border: none; border-radius: 20px; box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+    .cluster { border: none; border-radius: 18px; background: #0e141f; padding: 12px 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.28); }
+    .tach-canvas-wrap { border: none; background: rgba(0,0,0,0.32); }
+    .metric { border: none; background: rgba(255,255,255,0.03); padding: 5px 2px; border-radius: 9px; }
+    .gear-box { border: none; background: rgba(255,255,255,0.035); box-shadow: none; border-radius: 15px; }
+    .card { border: none; background: #121824; padding: 14px 15px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+    .seg { border: none; background: rgba(255,255,255,0.04); padding: 4px; }
+    .mat-btn { border: none; background: rgba(255,255,255,0.04); }
+    .mat-btn.active { background: rgba(255,107,26,0.2); box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .shift-btn { border: none; background: #141c2b; }
+    .brake-pad { border: none; background: rgba(127,29,29,0.28); }
+    .gas-pedal { border: none; background: rgba(255,107,26,0.12); }
+    .start-btn { border: none; background: #141c2b; }
+    .start-btn.on { box-shadow: inset 0 0 0 1.5px rgba(34,197,94,0.6); }
+    .icon-btn { border: none; background: rgba(255,255,255,0.06); }
+    .coins { border: none; background: rgba(255,107,26,0.16); }
+    .chip { border: none; background: rgba(11,15,22,0.72); }
+    .leds { border: none; background: rgba(7,9,13,0.62); }
+    .dyno-box { border: none; background: rgba(0,0,0,0.28); }
   </style>
 </head>
 <body>
@@ -1211,8 +1236,9 @@
           ownTypes: { ind: ['na'], exStyle: ['stock'] },
           mats: { piston: 'cast', rod: 'iron', head: 'gray', exhaust: 'iron', fly: 'iron' },
           ownMats: { piston: ['cast'], rod: ['iron'], head: ['gray'], exhaust: ['iron'], fly: ['iron'] },
-          t: { afr: 12.8, ign: 24, boost: 1.5, lim: 6500, fd: 3.9 },
+          t: { afr: 12.8, ign: 24, boost: 1.5, lim: 6200, fd: 3.9 },
           hp: 100,
+          engHp: { 0: 100 },
           best: 0,
           opt: { lang: 'ru', vol: 0.75, muted: 0, vib: 1, labels: 1, trans: 'manual', slow: 1 }
         };
@@ -1232,13 +1258,20 @@
           ownMats: { ...d.ownMats, ...(raw.ownMats || {}) },
           dispLvl: { ...(raw.dispLvl || {}) },
           dispSel: { ...(raw.dispSel || {}) },
+          engHp: { ...(raw.engHp || {}) },
           opt: { ...d.opt, ...(raw.opt || {}) }
         };
         if (!Array.isArray(S.own) || !S.own.length) S.own = [0];
+        if (typeof S.engHp[S.e] !== 'number') S.engHp[S.e] = typeof S.hp === 'number' ? S.hp : 100;
+        S.hp = S.engHp[S.e];
       } catch (_) {}
 
       const save = () => {
-        try { localStorage.setItem('engsim_v3', JSON.stringify(S)); } catch (_) {}
+        try {
+          if (!S.engHp) S.engHp = {};
+          S.engHp[S.e] = S.hp;
+          localStorage.setItem('engsim_v3', JSON.stringify(S));
+        } catch (_) {}
       };
 
       const eng = () => ENGINES[S.e] || ENGINES[0];
@@ -2963,6 +2996,9 @@
       function renderTune() {
         const L = LANG[S.opt.lang];
         const fixCost = Math.round((100 - S.hp) * 4);
+        const maxLim = Math.max(4000, Math.floor(safeRpm() / 100) * 100);
+        if (S.t.lim > maxLim) S.t.lim = maxLim;
+        if (S.t.lim < 4000) S.t.lim = 4000;
         let html = `<div class="card">
           <h3 id="tuneRes"></h3>
           <p id="tuneWarn"></p>
@@ -2971,9 +3007,12 @@
         TUNE_DEFS.forEach(([k, min, max, step]) => {
           const [nm, ds] = L.tune[k];
           const dis = k === 'boost' && !hasTurbo();
+          const effMax = k === 'lim' ? maxLim : max;
+          const effStep = k === 'lim' ? 100 : step;
+          const valLbl = k === 'lim' ? `${S.t[k]} / ${maxLim}` : `${S.t[k]}`;
           html += `<div class="card">
-            <div class="card-row"><h3>${nm}</h3><h3 id="tv_${k}" style="color:var(--accent);font-variant-numeric:tabular-nums;">${S.t[k]}</h3></div>
-            <input type="range" data-tune="${k}" min="${min}" max="${max}" step="${step}" value="${S.t[k]}" ${dis ? 'disabled' : ''} />
+            <div class="card-row"><h3>${nm}</h3><h3 id="tv_${k}" style="color:var(--accent);font-variant-numeric:tabular-nums;">${valLbl}</h3></div>
+            <input type="range" data-tune="${k}" min="${min}" max="${effMax}" step="${effStep}" value="${Math.min(effMax, S.t[k])}" ${dis ? 'disabled' : ''} />
             <p>${ds}</p>
           </div>`;
         });
@@ -3143,12 +3182,19 @@
         }
         if (k === 'eng') {
           const idx = parseInt(a, 10);
+          if (!S.engHp) S.engHp = {};
+          S.engHp[S.e] = S.hp;
           if (!S.own.includes(idx)) {
             if (S.m < ENGINES[idx][5]) return;
             S.m -= ENGINES[idx][5];
             S.own.push(idx);
+            S.engHp[idx] = 100;
           }
-          S.e = idx; R.mode = 'off'; R.rpm = 0; R.v = 0; R.gear = 0; R.boost = 0;
+          S.e = idx;
+          S.hp = typeof S.engHp[idx] === 'number' ? S.engHp[idx] : 100;
+          const maxLim = Math.max(4000, Math.floor(safeRpm() / 100) * 100);
+          if (S.t.lim > maxLim) S.t.lim = maxLim;
+          R.mode = 'off'; R.rpm = 0; R.v = 0; R.gear = 0; R.boost = 0; R.peakRpm = 0;
           save();
           triggerInstall('head', ENGINES[idx][0], 0);
           return;
@@ -3220,7 +3266,14 @@
         if (!tk) return;
         S.t[tk] = parseFloat(ev.target.value);
         const s = document.getElementById(`tv_${tk}`);
-        if (s) s.textContent = S.t[tk];
+        if (s) {
+          if (tk === 'lim') {
+            const maxLim = Math.max(4000, Math.floor(safeRpm() / 100) * 100);
+            s.textContent = `${S.t[tk]} / ${maxLim}`;
+          } else {
+            s.textContent = S.t[tk];
+          }
+        }
         updateTuneSummary(); drawDyno(); save();
       });
 
