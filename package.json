@@ -1,6 +1,6 @@
 {
   "name": "engine-simulator",
-  "version": "5.2.0",
+  "version": "6.3.0",
   "description": "Mobile 2D Engine Simulator PWA & Capacitor Android App",
   "private": true,
   "scripts": {
