@@ -1243,8 +1243,15 @@
           warnKnock: '⚠ Риск детонации под нагрузкой! Снизь угол или буст.',
           warnFloat: '⚠ Зависание клапанов! Прокачай ГБЦ или снизь отсечку.',
           warnLim: '⚠ Отсечка выше безопасного предела.',
-          warnClutch: '⚠ Сцепление может буксовать под пиковым моментом!',
+          warnClutch: '⚠ Сцепление на пределе под пиковым моментом.',
+          warnBlockBoost: '⚠ Наддув выше прочности сток-блока/поршней! Прокачай поршни и шатуны.',
+          warnFuel: '⚠ Нехватка топлива на этом наддуве! Прокачай топливную систему.',
+          warnIc: '⚠ Горячий наддув без интеркулера! Поставь интеркулер.',
+          warnIgn: '⚠ Риск срыва искры на высоком бусте! Прокачай катушки.',
+          warnEx: '⚠ Узкий сток-выпуск душит наддув! Прокачай коллектор.',
           warnOk: '✓ Настройки в зелёной зоне.',
+          tapToSkip: 'Нажми, чтобы пропустить',
+          estPower: 'Оценка',
           healthTitle: 'Здоровье двигателя',
           vAngleTitle: 'Угол развала (V-образный)',
           vAngleHint: 'Реально меняет угол полублоков на схеме, вибрации и тембр звука.',
@@ -1269,6 +1276,8 @@
           msgDead: 'Мотор заклинил! Почини в «Настройке»',
           msgMoneyShift: 'Перекрут на понижении! −14%',
           msgClutchSlip: 'Сцепление буксует! Прокачай в «Тюнинге»',
+          msgBlockStress: 'Перегрузка блока! Усиль поршни и шатуны',
+          msgFuelStarve: 'Бедная смесь под бустом! Прокачай топливо',
           msgInstalled: 'Установлено',
           msgRemoving: 'Снятие',
           msgMounting: 'Установка',
@@ -1282,20 +1291,20 @@
             trans: 'Трансмиссия'
           },
           parts: {
-            turboSize: ['Размер крыльчатки', 'Увеличивает поток воздуха и макс. буст (+0.38 бар/ур.), но добавляет инерцию/яму.'],
+            turboSize: ['Размер крыльчатки', 'Увеличивает поток воздуха и макс. буст (+0.20 бар/ур.), но добавляет инерцию/яму.'],
             wastegate: ['Вестгейт и блоу-офф', 'Стабильный наддув на верхах, громче флаттер и сочнее сброс давления.'],
-            in: ['Впуск и фильтр', 'Холодный воздух: больше кислорода, +6% момента/ур. и выразительный звук впуска.'],
+            in: ['Впуск и фильтр', 'Холодный воздух: больше кислорода, +2.2% момента/ур. и выразительный звук впуска.'],
             ic: ['Интеркулер', 'Фронтальный радиатор наддува: охлаждает сжатый воздух, снижает нагрев и детонацию.'],
-            itb: ['Дроссели ITB', 'Индивидуальные дудки на цилиндр: мгновенный отклик газа и +4% момента/ур.'],
+            itb: ['Дроссели ITB', 'Индивидуальные дудки на цилиндр: мгновенный отклик газа и +1.5% момента/ур.'],
             cam: ['Распредвал', 'Злые кулачки (разрезная шестерня): пик мощности смещается к высоким оборотам.'],
-            head: ['ГБЦ и клапаны', 'Портинг каналов и усиленные пружины: лучше продувка и +260 safe RPM/ур.'],
-            oil: ['Сухой картер', 'Внешний маслобак: защита от отлива масла, +300 safe RPM и лучше охлаждение.'],
+            head: ['ГБЦ и клапаны', 'Портинг каналов и усиленные пружины: лучше продувка и +280 safe RPM/ур.'],
+            oil: ['Сухой картер', 'Внешний маслобак: защита от отлива масла, +280 safe RPM и лучше охлаждение.'],
             cool: ['Радиатор охлаждения', 'Больше рядов и мощный вентилятор: мотор уверенно держит температуру под бустом.'],
             oilCooler: ['Маслорадиатор', 'Отдельный радиатор масла с AN-магистралями: заметно снижает нагрев под нагрузкой.'],
             ex: ['Выпускной коллектор', 'Трубы большего сечения: ниже противодавление, пламя из выхлопа со 2 ур.'],
-            fuel: ['Топливная система', 'Рейка, насос и форсунки: стабильная смесь, +3% мощности (×2 с наддувом).'],
-            ign: ['Катушки зажигания', 'Индивидуальные катушки: мощная искра и повышенная стойкость к детонации.'],
-            ecu: ['Блок ECU', 'Спортивный мозг: точные карты топлива/зажигания, +3% момента и антидетонация.'],
+            fuel: ['Топливная система', 'Рейка, насос и форсунки: держит высокий наддув без обеднения смеси.'],
+            ign: ['Катушки зажигания', 'Индивидуальные катушки: мощная искра без срыва на высоком бусте.'],
+            ecu: ['Блок ECU', 'Спортивный мозг: точные карты топлива/зажигания, +1.4% момента и антидетонация.'],
             clutch: ['Сцепление', 'Повышает предел крутящего момента без пробуксовки и ускоряет переключения.'],
             gb: ['Коробка передач', 'Добавляет +1 передачу за уровень и сокращает время разрыва тяги.']
           },
@@ -1317,8 +1326,8 @@
               title: 'Конфигурация выхлопа',
               items: {
                 stock: ['Сток', 'Тихий, мягкий тембр'],
-                sport: ['Спорт', 'Глубже, +3% момента'],
-                straight: ['Прямоток', 'Злой + прострелы, +7%']
+                sport: ['Спорт', 'Глубже, +1.8% момента'],
+                straight: ['Прямоток', 'Злой + прострелы, +3.5%']
               }
             }
           },
@@ -1326,22 +1335,22 @@
             piston: {
               title: 'Поршни',
               items: { cast: 'Литой алюм.', forged: 'Ковка алюм.', steel: 'Ковка сталь', ti: 'Титан' },
-              eff: { cast: 'База', forged: '+550 RPM · +3% Нм', steel: '+950 RPM · +5% Нм', ti: '+1450 RPM · +8% Нм' }
+              eff: { cast: 'База (до 0.85 бар)', forged: '+550 RPM · +1.5% Нм · +0.45 бар', steel: '+950 RPM · +3% Нм · +0.85 бар', ti: '+1450 RPM · +4.5% Нм · +1.25 бар' }
             },
             rod: {
               title: 'Шатуны',
               items: { iron: 'Чугун', hbeam: 'H-профиль', ti: 'Титан', carbon: 'Карбон' },
-              eff: { iron: 'База', hbeam: '+400 RPM · отклик', ti: '+850 RPM · лёгкие', carbon: '+1200 RPM · ультра' }
+              eff: { iron: 'База', hbeam: '+400 RPM · +0.35 бар', ti: '+850 RPM · +0.65 бар', carbon: '+1200 RPM · +0.95 бар' }
             },
             head: {
               title: 'Клапанная крышка',
               items: { gray: 'Алюминий', blue: 'Синий анод', red: 'Спорт красн.', gold: 'Магний голд' },
-              eff: { gray: 'База', blue: '−нагрев · +2% Нм', red: '−нагрев · +4% Нм', gold: 'Макс. отвод · +6%' }
+              eff: { gray: 'База', blue: '−нагрев · +1% Нм', red: '−нагрев · +2% Нм', gold: 'Макс. отвод · +3%' }
             },
             exhaust: {
               title: 'Материал выпуска',
               items: { iron: 'Чугун', steel: 'Нержавейка', ti: 'Титан', inconel: 'Инконель' },
-              eff: { iron: 'База', steel: '+3% Нм · холоднее', ti: '+6% Нм · синий отлив', inconel: '+9% Нм · топ-жар' }
+              eff: { iron: 'База', steel: '+1.2% Нм · холоднее', ti: '+2.4% Нм · синий отлив', inconel: '+3.8% Нм · топ-жар' }
             },
             fly: {
               title: 'Маховик / Колено',
@@ -1386,8 +1395,15 @@
           warnKnock: '⚠ Knock risk under load! Lower timing or boost.',
           warnFloat: '⚠ Valve float risk! Upgrade Head or lower limiter.',
           warnLim: '⚠ Limiter exceeds safe RPM.',
-          warnClutch: '⚠ Clutch may slip under peak torque!',
+          warnClutch: '⚠ Clutch is near limit under peak torque.',
+          warnBlockBoost: '⚠ Boost exceeds stock block/piston strength! Upgrade pistons & rods.',
+          warnFuel: '⚠ Fuel starvation at this boost! Upgrade fuel system.',
+          warnIc: '⚠ Hot charge air without intercooler! Install an intercooler.',
+          warnIgn: '⚠ Spark blowout risk at high boost! Upgrade coils.',
+          warnEx: '⚠ Stock exhaust chokes boost! Upgrade header.',
           warnOk: '✓ Tune is in the safe zone.',
+          tapToSkip: 'Tap to skip',
+          estPower: 'Est.',
           healthTitle: 'Engine Health',
           vAngleTitle: 'V-Bank Angle',
           vAngleHint: 'Changes actual V-block geometry, balance, and engine tone.',
@@ -1412,6 +1428,8 @@
           msgDead: 'Engine blown! Repair in Setup',
           msgMoneyShift: 'Money shift! −14%',
           msgClutchSlip: 'Clutch slipping! Upgrade in Tuning',
+          msgBlockStress: 'Block overstressed! Upgrade pistons & rods',
+          msgFuelStarve: 'Running lean on boost! Upgrade fuel',
           msgInstalled: 'Installed',
           msgRemoving: 'Removing',
           msgMounting: 'Installing',
@@ -1425,20 +1443,20 @@
             trans: 'Drivetrain'
           },
           parts: {
-            turboSize: ['Wheel Size', 'Increases airflow and max boost (+0.38 bar/lvl), adds inertia/lag.'],
+            turboSize: ['Wheel Size', 'Increases airflow and max boost (+0.20 bar/lvl), adds inertia/lag.'],
             wastegate: ['Wastegate & BOV', 'Steadier high-RPM boost, louder flutter and crisp vent sound.'],
-            in: ['Cold Air Intake', 'Higher airflow, +6% torque/lvl and stronger induction roar.'],
+            in: ['Cold Air Intake', 'Higher airflow, +2.2% torque/lvl and stronger induction roar.'],
             ic: ['Intercooler', 'Cools compressed charge air, reducing heat and knock.'],
-            itb: ['ITB Trumpets', 'Instant throttle response and +4% torque/lvl.'],
+            itb: ['ITB Trumpets', 'Instant throttle response and +1.5% torque/lvl.'],
             cam: ['Camshaft', 'Aggressive lift with adjustable gear shifts peak torque upward.'],
-            head: ['Head & Valves', 'Ported runners & stiff springs: +260 safe RPM/lvl.'],
-            oil: ['Dry Sump Oil', 'External oil tank: +300 safe RPM and cooler running.'],
+            head: ['Head & Valves', 'Ported runners & stiff springs: +280 safe RPM/lvl.'],
+            oil: ['Dry Sump Oil', 'External oil tank: +280 safe RPM and cooler running.'],
             cool: ['Radiator & Fan', 'Better cooling core & dual fan to hold boost temps.'],
             oilCooler: ['Oil Cooler', 'Dedicated front oil cooler with AN lines to cut heat under load.'],
             ex: ['Exhaust Header', 'Larger piping lowers backpressure; flames at Lv.2+.'],
-            fuel: ['Fuel System', 'Rail & injectors: +3% HP (×2 with boost).'],
-            ign: ['Ignition Coils', 'Coil-on-plug packs: stronger spark & knock margin.'],
-            ecu: ['ECU Box', 'Standalone management & chip tune: +3% torque.'],
+            fuel: ['Fuel System', 'Rail & injectors: supports higher boost without leaning out.'],
+            ign: ['Ignition Coils', 'Coil-on-plug packs: stronger spark under high boost.'],
+            ecu: ['ECU Box', 'Standalone management & chip tune: +1.4% torque.'],
             clutch: ['Clutch Pack', 'Raises torque capacity to stop slip & speeds up shifts.'],
             gb: ['Gearbox', '+1 gear per level and quicker shift interrupt.']
           },
@@ -1460,8 +1478,8 @@
               title: 'Exhaust Style',
               items: {
                 stock: ['Stock', 'Quiet & smooth'],
-                sport: ['Sport', 'Deeper tone, +3%'],
-                straight: ['Straight', 'Raw + pops, +7%']
+                sport: ['Sport', 'Deeper tone, +1.8%'],
+                straight: ['Straight', 'Raw + pops, +3.5%']
               }
             }
           },
@@ -1469,22 +1487,22 @@
             piston: {
               title: 'Pistons',
               items: { cast: 'Cast Alu', forged: 'Forged Alu', steel: 'Forged Steel', ti: 'Titanium' },
-              eff: { cast: 'Stock', forged: '+550 RPM · +3% Nm', steel: '+950 RPM · +5% Nm', ti: '+1450 RPM · +8% Nm' }
+              eff: { cast: 'Stock (to 0.85 bar)', forged: '+550 RPM · +1.5% Nm · +0.45 bar', steel: '+950 RPM · +3% Nm · +0.85 bar', ti: '+1450 RPM · +4.5% Nm · +1.25 bar' }
             },
             rod: {
               title: 'Connecting Rods',
               items: { iron: 'Cast Iron', hbeam: 'H-Beam Steel', ti: 'Titanium', carbon: 'Carbon' },
-              eff: { iron: 'Stock', hbeam: '+400 RPM · crisp', ti: '+850 RPM · light', carbon: '+1200 RPM · ultra' }
+              eff: { iron: 'Stock', hbeam: '+400 RPM · +0.35 bar', ti: '+850 RPM · +0.65 bar', carbon: '+1200 RPM · +0.95 bar' }
             },
             head: {
               title: 'Valve Cover',
               items: { gray: 'Raw Alu', blue: 'Blue Anod.', red: 'Race Red', gold: 'Gold Mag.' },
-              eff: { gray: 'Stock', blue: 'Cooler · +2% Nm', red: 'Cooler · +4% Nm', gold: 'Max cool · +6%' }
+              eff: { gray: 'Stock', blue: 'Cooler · +1% Nm', red: 'Cooler · +2% Nm', gold: 'Max cool · +3%' }
             },
             exhaust: {
               title: 'Exhaust Material',
               items: { iron: 'Cast Iron', steel: 'Stainless', ti: 'Titanium', inconel: 'Inconel' },
-              eff: { iron: 'Stock', steel: '+3% Nm · cooler', ti: '+6% Nm · heat blue', inconel: '+9% Nm · extreme' }
+              eff: { iron: 'Stock', steel: '+1.2% Nm · cooler', ti: '+2.4% Nm · heat blue', inconel: '+3.8% Nm · extreme' }
             },
             fly: {
               title: 'Flywheel / Crank',
@@ -1558,11 +1576,11 @@
       const TYPE_DEFS = {
         ind: [
           { id: 'na', price: 0, baseBar: 0, spool: 0, lag: 0, drag: 0, spoolRpm: 0 },
-          { id: 'sc', price: 620, baseBar: 0.72, spool: 9.0, lag: 0, drag: 0.055, spoolRpm: 700 },
-          { id: 'single', price: 720, baseBar: 0.95, spool: 2.3, lag: 1.0, drag: 0, spoolRpm: 2500 },
-          { id: 'twin_par', price: 1450, baseBar: 1.15, spool: 3.4, lag: 0.62, drag: 0, spoolRpm: 2000 },
-          { id: 'twin_seq', price: 1980, baseBar: 1.32, spool: 4.5, lag: 0.36, drag: 0, spoolRpm: 1450 },
-          { id: 'vgt', price: 2950, baseBar: 1.48, spool: 5.6, lag: 0.22, drag: 0, spoolRpm: 1200 }
+          { id: 'sc', price: 620, baseBar: 0.55, spool: 9.0, lag: 0, drag: 0.04, spoolRpm: 700 },
+          { id: 'single', price: 720, baseBar: 0.72, spool: 2.3, lag: 1.0, drag: 0, spoolRpm: 2500 },
+          { id: 'twin_par', price: 1450, baseBar: 0.85, spool: 3.4, lag: 0.62, drag: 0, spoolRpm: 2000 },
+          { id: 'twin_seq', price: 1980, baseBar: 0.98, spool: 4.5, lag: 0.36, drag: 0, spoolRpm: 1450 },
+          { id: 'vgt', price: 2950, baseBar: 1.12, spool: 5.6, lag: 0.22, drag: 0, spoolRpm: 1200 }
         ],
         exStyle: [
           { id: 'stock', price: 0, gain: 0.72, cut: 0.78, pop: 0.25 },
@@ -1573,28 +1591,28 @@
 
       const MAT_DEFS = {
         piston: [
-          { id: 'cast', price: 0, color: '#cbd5e1', rpm: 0, knock: 0, tq: 0 },
-          { id: 'forged', price: 380, color: '#93c5fd', rpm: 550, knock: 2.5, tq: 0.03 },
-          { id: 'steel', price: 820, color: '#94a3b8', rpm: 950, knock: 4.5, tq: 0.05 },
-          { id: 'ti', price: 1550, color: '#fbbf24', rpm: 1450, knock: 6.5, tq: 0.08 }
+          { id: 'cast', price: 0, color: '#cbd5e1', rpm: 0, knock: 0, tq: 0, boostCap: 0 },
+          { id: 'forged', price: 380, color: '#93c5fd', rpm: 550, knock: 2.5, tq: 0.015, boostCap: 0.45 },
+          { id: 'steel', price: 820, color: '#94a3b8', rpm: 950, knock: 4.5, tq: 0.03, boostCap: 0.85 },
+          { id: 'ti', price: 1550, color: '#fbbf24', rpm: 1450, knock: 6.5, tq: 0.045, boostCap: 1.25 }
         ],
         rod: [
-          { id: 'iron', price: 0, color: '#64748b', rpm: 0, rev: 0 },
-          { id: 'hbeam', price: 360, color: '#cbd5e1', rpm: 400, rev: 0.08 },
-          { id: 'ti', price: 980, color: '#e2e8f0', rpm: 850, rev: 0.16 },
-          { id: 'carbon', price: 1750, color: '#334155', rpm: 1200, rev: 0.25 }
+          { id: 'iron', price: 0, color: '#64748b', rpm: 0, rev: 0, boostCap: 0 },
+          { id: 'hbeam', price: 360, color: '#cbd5e1', rpm: 400, rev: 0.08, boostCap: 0.35 },
+          { id: 'ti', price: 980, color: '#e2e8f0', rpm: 850, rev: 0.16, boostCap: 0.65 },
+          { id: 'carbon', price: 1750, color: '#334155', rpm: 1200, rev: 0.25, boostCap: 0.95 }
         ],
         head: [
           { id: 'gray', price: 0, color: '#64748b', heat: 0, tq: 0 },
-          { id: 'blue', price: 240, color: '#2563eb', heat: 3, tq: 0.02 },
-          { id: 'red', price: 480, color: '#dc2626', heat: 6, tq: 0.04 },
-          { id: 'gold', price: 920, color: '#d97706', heat: 10, tq: 0.06 }
+          { id: 'blue', price: 240, color: '#2563eb', heat: 3, tq: 0.01 },
+          { id: 'red', price: 480, color: '#dc2626', heat: 6, tq: 0.02 },
+          { id: 'gold', price: 920, color: '#d97706', heat: 10, tq: 0.03 }
         ],
         exhaust: [
           { id: 'iron', price: 0, color: '#785a46', heat: 0, tq: 0 },
-          { id: 'steel', price: 340, color: '#cbd5e1', heat: 3, tq: 0.03 },
-          { id: 'ti', price: 850, color: '#eab308', heat: 7, tq: 0.06 },
-          { id: 'inconel', price: 1650, color: '#a78bfa', heat: 12, tq: 0.09 }
+          { id: 'steel', price: 340, color: '#cbd5e1', heat: 3, tq: 0.012 },
+          { id: 'ti', price: 850, color: '#eab308', heat: 7, tq: 0.024 },
+          { id: 'inconel', price: 1650, color: '#a78bfa', heat: 12, tq: 0.038 }
         ],
         fly: [
           { id: 'iron', price: 0, color: '#64748b', rev: 0, rpm: 0 },
@@ -1611,42 +1629,105 @@
         [3.4, 2.2, 1.6, 1.25, 1.0, 0.82, 0.65]
       ];
 
-      const CLUTCH_CAP = [190, 310, 480, 740, 1400]; // Nm before slip!
+      const CLUTCH_CAP = [320, 560, 920, 1450, 2300]; // Nm before slip
       const CLUTCH_SHIFT_BONUS = [0, 0.018, 0.036, 0.055, 0.078];
 
       const TUNE_DEFS = [
         ['afr', 10.5, 15.5, 0.1],
         ['ign', 5, 40, 1],
-        ['boost', 0, 3.0, 0.1],
+        ['boost', 0, 2.2, 0.1],
         ['lim', 4000, 10500, 100],
         ['fd', 2.8, 5.0, 0.1]
       ];
 
       // ============================================================
-      // 3. Persistent Save State (with v4 -> v5 migration)
+      // 3. Persistent Save State (per-engine upgrades & tune, global displacement)
       // ============================================================
-      const DEF_SAVE = () => {
+      const DEF_ENG_DATA = () => {
         const u = {};
         PART_KEYS.forEach((k) => { u[k] = 0; });
         return {
-          v: 5,
-          m: 220,
-          e: 0,
-          own: [0],
-          dispLvl: {},
-          dispSel: {},
-          vAngle: {},
           u,
           types: { ind: 'na', exStyle: 'stock' },
           ownTypes: { ind: ['na'], exStyle: ['stock'] },
           mats: { piston: 'cast', rod: 'iron', head: 'gray', exhaust: 'iron', fly: 'iron' },
           ownMats: { piston: ['cast'], rod: ['iron'], head: ['gray'], exhaust: ['iron'], fly: ['iron'] },
-          t: { afr: 12.8, ign: 24, boost: 2.0, lim: 6200, fd: 3.9 },
+          t: { afr: 12.8, ign: 24, boost: 1.0, lim: 6200, fd: 3.9 },
+          hp: 100
+        };
+      };
+
+      const cloneEngData = (src) => {
+        const d = DEF_ENG_DATA();
+        const s = src || {};
+        return {
+          u: { ...d.u, ...(s.u || {}) },
+          types: { ...d.types, ...(s.types || {}) },
+          ownTypes: {
+            ind: Array.isArray(s.ownTypes && s.ownTypes.ind) && s.ownTypes.ind.length ? [...new Set(s.ownTypes.ind)] : ['na'],
+            exStyle: Array.isArray(s.ownTypes && s.ownTypes.exStyle) && s.ownTypes.exStyle.length ? [...new Set(s.ownTypes.exStyle)] : ['stock']
+          },
+          mats: { ...d.mats, ...(s.mats || {}) },
+          ownMats: {
+            piston: Array.isArray(s.ownMats && s.ownMats.piston) && s.ownMats.piston.length ? [...new Set(s.ownMats.piston)] : ['cast'],
+            rod: Array.isArray(s.ownMats && s.ownMats.rod) && s.ownMats.rod.length ? [...new Set(s.ownMats.rod)] : ['iron'],
+            head: Array.isArray(s.ownMats && s.ownMats.head) && s.ownMats.head.length ? [...new Set(s.ownMats.head)] : ['gray'],
+            exhaust: Array.isArray(s.ownMats && s.ownMats.exhaust) && s.ownMats.exhaust.length ? [...new Set(s.ownMats.exhaust)] : ['iron'],
+            fly: Array.isArray(s.ownMats && s.ownMats.fly) && s.ownMats.fly.length ? [...new Set(s.ownMats.fly)] : ['iron']
+          },
+          t: { ...d.t, ...(s.t || {}) },
+          hp: typeof s.hp === 'number' ? s.hp : 100
+        };
+      };
+
+      const DEF_SAVE = () => {
+        const base = DEF_ENG_DATA();
+        return {
+          v: 6,
+          m: 220,
+          e: 0,
+          own: [0],
+          dispLvlGlobal: 0,
+          dispLvl: {},
+          dispSel: {},
+          vAngle: {},
+          engData: { 0: cloneEngData(base) },
+          u: base.u,
+          types: base.types,
+          ownTypes: base.ownTypes,
+          mats: base.mats,
+          ownMats: base.ownMats,
+          t: base.t,
           hp: 100,
           engHp: { 0: 100 },
           best: 0,
           opt: { lang: 'ru', vol: 0.78, muted: 0, vib: 1, labels: 1, trans: 'manual', slow: 1 }
         };
+      };
+
+      const syncCurrentEngineToData = () => {
+        if (!S.engData) S.engData = {};
+        if (!S.engHp) S.engHp = {};
+        S.engData[S.e] = cloneEngData({
+          u: S.u, types: S.types, ownTypes: S.ownTypes,
+          mats: S.mats, ownMats: S.ownMats, t: S.t, hp: S.hp
+        });
+        S.engHp[S.e] = S.hp;
+      };
+
+      const loadEngineData = (idx) => {
+        if (!S.engData) S.engData = {};
+        const ed = cloneEngData(S.engData[idx]);
+        if (!TYPE_DEFS.ind.some((x) => x.id === ed.types.ind)) ed.types.ind = 'na';
+        if (!TYPE_DEFS.exStyle.some((x) => x.id === ed.types.exStyle)) ed.types.exStyle = 'stock';
+        S.u = ed.u;
+        S.types = ed.types;
+        S.ownTypes = ed.ownTypes;
+        S.mats = ed.mats;
+        S.ownMats = ed.ownMats;
+        S.t = ed.t;
+        S.hp = typeof ed.hp === 'number' ? ed.hp : (typeof S.engHp[idx] === 'number' ? S.engHp[idx] : 100);
+        S.engData[idx] = cloneEngData(ed);
       };
 
       let S = DEF_SAVE();
@@ -1664,6 +1745,7 @@
           dispLvl: { ...(raw.dispLvl || {}) },
           dispSel: { ...(raw.dispSel || {}) },
           vAngle: { ...(raw.vAngle || {}) },
+          engData: { ...(raw.engData || {}) },
           engHp: { ...(raw.engHp || {}) },
           opt: { ...d.opt, ...(raw.opt || {}) }
         };
@@ -1697,14 +1779,33 @@
         if (!Array.isArray(S.own) || !S.own.length) S.own = [0];
         if (!Array.isArray(S.ownTypes.ind) || !S.ownTypes.ind.length) S.ownTypes.ind = ['na'];
         if (!TYPE_DEFS.ind.some((x) => x.id === S.types.ind)) S.types.ind = 'na';
-        if (typeof S.engHp[S.e] !== 'number') S.engHp[S.e] = typeof S.hp === 'number' ? S.hp : 100;
-        S.hp = S.engHp[S.e];
+        // Migrate v5 -> v6: isolate upgrades/settings per engine & preserve displacement globally
+        if ((raw.v || 0) < 6) {
+          const maxDispUnlock = Math.max(0, raw.dispLvlGlobal || 0, ...Object.values(S.dispLvl || {}).map((v) => +v || 0));
+          S.dispLvlGlobal = maxDispUnlock;
+          S.engData = {};
+          S.engData[S.e] = cloneEngData({
+            u: S.u, types: S.types, ownTypes: S.ownTypes,
+            mats: S.mats, ownMats: S.ownMats, t: S.t,
+            hp: typeof S.engHp[S.e] === 'number' ? S.engHp[S.e] : (typeof S.hp === 'number' ? S.hp : 100)
+          });
+          S.v = 6;
+        }
+        if (typeof S.dispLvlGlobal !== 'number' || isNaN(S.dispLvlGlobal)) {
+          S.dispLvlGlobal = Math.max(0, ...Object.values(S.dispLvl || {}).map((v) => +v || 0));
+        }
+        if (S.engData && S.engData[S.e]) {
+          loadEngineData(S.e);
+        } else {
+          if (typeof S.engHp[S.e] !== 'number') S.engHp[S.e] = typeof S.hp === 'number' ? S.hp : 100;
+          S.hp = S.engHp[S.e];
+          syncCurrentEngineToData();
+        }
       } catch (_) {}
 
       const save = () => {
         try {
-          if (!S.engHp) S.engHp = {};
-          S.engHp[S.e] = S.hp;
+          syncCurrentEngineToData();
           localStorage.setItem('engsim_v3', JSON.stringify(S));
         } catch (_) {}
       };
@@ -1716,9 +1817,10 @@
         const saved = S.vAngle && S.vAngle[S.e];
         return typeof saved === 'number' ? saved : e[6];
       };
+      const curDispLvl = () => Math.max(S.dispLvlGlobal || 0, S.dispLvl[S.e] || 0);
       const maxUnlockedDisp = () => {
         const e = eng();
-        return +Math.min(e[4], 0.5 + 0.3 * (S.dispLvl[S.e] || 0)).toFixed(1);
+        return +Math.min(e[4], 0.5 + 0.3 * curDispLvl()).toFixed(1);
       };
       const disp = () => {
         const maxD = maxUnlockedDisp();
@@ -1731,60 +1833,92 @@
       const maxPartLvl = (k) => PART_MAX[k] || 3;
 
       const partPrice = (k) => Math.floor(PART_PRICE[k] * Math.pow((S.u[k] || 0) + 1, 1.52));
-      const dispUnlockPrice = () => Math.floor(130 * ((S.dispLvl[S.e] || 0) + 1) * (1 + eng()[2] * 0.13));
+      const dispUnlockPrice = () => Math.floor(130 * (curDispLvl() + 1) * (1 + eng()[2] * 0.13));
 
       const hasTurbo = () => S.types.ind !== 'na';
       const isSupercharged = () => S.types.ind === 'sc';
-      const boostCapHardware = (u = S.u) => {
-        const ind = typeOf('ind');
-        if (ind.id === 'na') return 0;
-        return +(ind.baseBar + (u.turboSize || 0) * 0.38).toFixed(2);
+      const boostCapHardware = (u = S.u, indObj = typeOf('ind')) => {
+        if (!indObj || indObj.id === 'na') return 0;
+        return +(indObj.baseBar + (u.turboSize || 0) * 0.20).toFixed(2);
       };
-      const boostMax = (u = S.u) => Math.min(S.t.boost, boostCapHardware(u));
+      const boostMax = (u = S.u, indObj = typeOf('ind')) => Math.min(S.t.boost, boostCapHardware(u, indObj));
       const clutchCapacity = (u = S.u) => CLUTCH_CAP[Math.min(CLUTCH_CAP.length - 1, u.clutch || 0)];
 
-      const safeRpm = (u = S.u, mats = S.mats) => {
+      // Real-world component interdependence limits
+      const blockBoostLimit = (u = S.u, mats = S.mats) => {
+        const p = MAT_DEFS.piston.find((x) => x.id === mats.piston) || MAT_DEFS.piston[0];
+        const r = MAT_DEFS.rod.find((x) => x.id === mats.rod) || MAT_DEFS.rod[0];
+        return +(0.85 + (p.boostCap || 0) + (r.boostCap || 0) + (u.head || 0) * 0.10 + (u.oil || 0) * 0.08).toFixed(2);
+      };
+      const fuelBoostLimit = (u = S.u) => +(0.80 + (u.fuel || 0) * 0.45).toFixed(2);
+
+      const safeRpm = (u = S.u, mats = S.mats, dispOverride) => {
+        const dVal = typeof dispOverride === 'number' ? dispOverride : disp();
         const p = MAT_DEFS.piston.find((x) => x.id === mats.piston) || MAT_DEFS.piston[0];
         const r = MAT_DEFS.rod.find((x) => x.id === mats.rod) || MAT_DEFS.rod[0];
         const f = MAT_DEFS.fly.find((x) => x.id === mats.fly) || MAT_DEFS.fly[0];
-        return Math.round(6200 + u.head * 280 + u.oil * 280 + p.rpm + r.rpm + f.rpm - (disp() - 0.5) * 220);
+        return Math.round(6200 + u.head * 280 + u.oil * 280 + p.rpm + r.rpm + f.rpm - (dVal - 0.5) * 200);
       };
 
-      // Valve float RPM threshold: depends on cylinder head springs, cam aggression, and reciprocating mass
-      const valveFloatRpm = (u = S.u, mats = S.mats) => {
-        const s = safeRpm(u, mats);
-        // Stronger head springs raise float RPM; aggressive cam lowers spring margin slightly
-        return Math.round(s * (0.94 + u.head * 0.042 - u.cam * 0.018) + (u.head >= 2 ? 180 : 0));
+      // Valve float RPM threshold: strong cams need upgraded head springs!
+      const valveFloatRpm = (u = S.u, mats = S.mats, dispOverride) => {
+        const s = safeRpm(u, mats, dispOverride);
+        const camPenalty = u.cam >= 2 && u.head === 0 ? 0.055 : 0.022;
+        return Math.round(s * (0.94 + u.head * 0.042 - u.cam * camPenalty) + (u.head >= 2 ? 180 : 0));
       };
 
       const knockLim = (u = S.u, b = 0, mats = S.mats) => {
         const p = MAT_DEFS.piston.find((x) => x.id === mats.piston) || MAT_DEFS.piston[0];
-        return 35 - b * 11.5 + (12.8 - S.t.afr) * 2.4 + u.cool * 1.6 + (u.oilCooler || 0) * 1.1 + u.ign * 1.4 + u.ecu * 1.2 + u.ic * (b ? 2.6 : 0) + (u.wastegate || 0) * (b ? 1.2 : 0) + p.knock;
+        const fLim = fuelBoostLimit(u);
+        const leanPenalty = b > fLim ? (b - fLim) * 7.5 : 0;
+        const noIcPenalty = b > 0.85 && !u.ic ? (b - 0.85) * 6.0 : 0;
+        return 35 - b * 10.5 + (12.8 - S.t.afr) * 2.4 + u.cool * 1.6 + (u.oilCooler || 0) * 1.1 + u.ign * 1.8 + u.ecu * 1.2 + u.ic * (b ? 3.2 : 0) + (u.wastegate || 0) * (b ? 1.2 : 0) + p.knock - leanPenalty - noIcPenalty;
       };
 
-      function calcTorque(r, b, u = S.u, mats = S.mats) {
-        const d = disp();
+      function calcTorque(r, b, u = S.u, mats = S.mats, indOverride, dispOverride) {
+        const d = typeof dispOverride === 'number' ? dispOverride : disp();
         const e = eng();
-        const ind = typeOf('ind');
+        const ind = indOverride || typeOf('ind');
         const mP = MAT_DEFS.piston.find((x) => x.id === mats.piston) || MAT_DEFS.piston[0];
         const mH = MAT_DEFS.head.find((x) => x.id === mats.head) || MAT_DEFS.head[0];
         const mE = MAT_DEFS.exhaust.find((x) => x.id === mats.exhaust) || MAT_DEFS.exhaust[0];
-        const pk = 3850 + u.cam * 650 + u.head * 340 - (d / e[2] - 0.3) * 800;
-        const span = r < pk ? 5200 : 5600 + u.head * 750 + u.cam * 350;
-        const ve = Math.max(0.46, 1 - Math.pow((r - pk) / span, 2));
+        const pk = 3850 + u.cam * 420 + u.head * 180 - (d / e[2] - 0.3) * 650;
+        const span = r < pk ? 4800 : 4900 + u.head * 520 + u.cam * 240;
+        const ve = Math.max(0.45, 1 - Math.pow((r - pk) / span, 2));
         const afrF = 1 - Math.pow((S.t.afr - 12.8) / 7, 2);
         const ignF = 1 - Math.pow((S.t.ign - 28) / 50, 2);
         const matBonus = 1 + mP.tq + mH.tq + mE.tq;
-        const exBonus = S.types.exStyle === 'straight' ? 1.07 : S.types.exStyle === 'sport' ? 1.03 : 1;
-        const scDrag = ind.id === 'sc' ? (1 - ind.drag - (u.turboSize || 0) * 0.012) : 1;
-        let tq = (0.48 + d * 0.94) * 84 * (1 + e[2] * 0.065) * ve * (
-          1 + 0.06 * u.in + 0.05 * u.ex + 0.05 * u.cam + 0.06 * u.head +
-          0.04 * u.itb + 0.02 * u.ign + 0.03 * u.ecu +
-          0.03 * u.fuel * (b > 0.1 ? 2 : 1)
-        ) * matBonus * exBonus * scDrag * (1 + b * 0.72) * afrF * ignF;
+        const exBonus = S.types.exStyle === 'straight' ? 1.035 : S.types.exStyle === 'sport' ? 1.018 : 1;
+        const scDrag = ind.id === 'sc' ? (1 - ind.drag - (u.turboSize || 0) * 0.008) : 1;
+
+        // Soft-capped additive airflow bonus for realistic peak HP (no 2500+ HP explosion)
+        const airRaw = 0.022 * u.in + 0.02 * u.ex + 0.02 * u.cam + 0.025 * u.head +
+          0.015 * u.itb + 0.008 * u.ign + 0.014 * u.ecu +
+          0.012 * u.fuel * (b > 0.1 ? 1.5 : 1);
+        const partsMult = 1 + airRaw * (1 - Math.min(0.28, (d - 0.5) * 0.035));
+
+        // Realistic boost curve with mild diminishing returns at high boost & high displacement
+        const bEff = 0.52 - Math.min(0.14, Math.max(0, d - 2.0) * 0.024);
+        const boostMult = 1 + b * bEff * (1 - Math.max(0, b - 0.9) * 0.12);
+        const highRpmDrop = 1 - Math.max(0, r - 6500) * 0.000045;
+
+        let tq = (0.12 + d * 0.96) * 88 * (1 + (e[2] - 1) * 0.012) * ve * highRpmDrop * partsMult * matBonus * exBonus * scDrag * boostMult * afrF * ignF;
+
+        // Real-world exhaust backpressure choke on high boost with stock exhaust
+        if (b > 1.05 && (u.ex || 0) === 0 && S.types.exStyle === 'stock') {
+          tq *= Math.max(0.84, 1 - (b - 1.05) * 0.14);
+        }
+        // Hot charge air density loss without intercooler
+        if (b > 0.95 && !(u.ic || 0)) {
+          tq *= Math.max(0.86, 1 - (b - 0.95) * 0.10);
+        }
+        // Spark blowout at high boost on stock coils
+        if (b > 1.35 && !(u.ign || 0)) {
+          tq *= Math.max(0.88, 1 - (b - 1.35) * 0.12);
+        }
 
         // Physical Valve Float power loss above float threshold
-        const vfRpm = valveFloatRpm(u, mats);
+        const vfRpm = valveFloatRpm(u, mats, dispOverride);
         if (r > vfRpm) {
           const over = Math.min(1, (r - vfRpm) / 1400);
           tq *= Math.max(0.38, 1 - over * 0.56);
@@ -1798,25 +1932,26 @@
         return tq;
       }
 
-      function calcStats(u = S.u, mats = S.mats) {
+      function calcStats(u = S.u, mats = S.mats, indOverride, dispOverride, boostOverride) {
         let hp = 0, tq = 0;
-        const b = boostMax(u);
+        const ind = indOverride || typeOf('ind');
+        const b = typeof boostOverride === 'number' ? boostOverride : boostMax(u, ind);
         for (let r = 1000; r <= S.t.lim; r += 200) {
-          const q = calcTorque(r, b, u, mats);
+          const q = calcTorque(r, b, u, mats, ind, dispOverride);
           const p = (q * r) / 7024;
           if (p > hp) hp = p;
           if (q > tq) tq = q;
         }
-        return [Math.round(hp), Math.round(tq), safeRpm(u, mats), valveFloatRpm(u, mats)];
+        return [Math.round(hp), Math.round(tq), safeRpm(u, mats, dispOverride), valveFloatRpm(u, mats, dispOverride)];
       }
 
-      // Buffed economy with hidden part scaling + subtle displacement & cylinder count multiplier
+      // Balanced economy: toned-down displacement & cylinder scaling
       const incomeRate = (u = S.u, hp = calcStats(u)[0]) => {
         const e = eng();
-        const dispScale = 1 + Math.max(0, disp() - 0.5) * 0.095;
-        const cylScale = 1 + Math.max(0, e[2] - 1) * 0.055;
-        const hiddenParts = 1 + 0.065 * PART_KEYS.reduce((a, k) => a + (u[k] || 0), 0);
-        return (10.5 + hp * 0.145) * dispScale * cylScale * hiddenParts;
+        const dispScale = 1 + Math.max(0, disp() - 0.5) * 0.05;
+        const cylScale = 1 + Math.max(0, e[2] - 1) * 0.03;
+        const hiddenParts = 1 + 0.055 * PART_KEYS.reduce((a, k) => a + (u[k] || 0), 0);
+        return (10.5 + hp * 0.15) * dispScale * cylScale * hiddenParts;
       };
 
       // ============================================================
@@ -1844,6 +1979,9 @@
         hpNow: 0,
         tqNow: 0,
         clutchSlip: 0,
+        clutchWarnCd: 0,
+        blockWarnCd: 0,
+        fuelWarnCd: 0,
         theta: 0,
         toast: '',
         toastT: 0,
@@ -1927,9 +2065,26 @@
         }
       }
 
+      function finishInstallAnim() {
+        const a = R.installAnim;
+        if (!a) return;
+        const retTab = a.returnTab;
+        const retSub = a.returnSub;
+        R.installAnim = null;
+        const appEl = document.getElementById('app');
+        if (appEl) appEl.classList.remove('installing');
+        if (retTab === 'build') {
+          R.buildSub = typeof retSub === 'number' ? retSub : R.buildSub;
+          switchTab('build');
+        }
+      }
+
       function triggerInstall(slot, label, gainHp = 0) {
         const retTab = R.tab;
         const retSub = R.buildSub;
+        // Shut off engine when installing new hardware
+        R.mode = 'off'; R.rpm = 0; R.v = 0; R.gear = 0; R.boost = 0;
+        R.gasTarget = 0; R.brk = 0; R.peakRpm = 0; R.th = 0;
         R.installAnim = { slot, label, gain: gainHp, t0: performance.now(), dur: 2050, returnTab: retTab, returnSub: retSub, sfxStage: 0 };
         vibe([18, 40, 32]);
         say(`${tr('msgRemoving')}: ${label}`, 0.9);
@@ -2769,6 +2924,9 @@
         const ind = typeOf('ind');
 
         if (R.toastT > 0) R.toastT -= dt;
+        if (R.clutchWarnCd > 0) R.clutchWarnCd -= dt;
+        if (R.blockWarnCd > 0) R.blockWarnCd -= dt;
+        if (R.fuelWarnCd > 0) R.fuelWarnCd -= dt;
         R.flame = Math.max(0, R.flame - dt * 4.8);
         R.clutchSlip = Math.max(0, R.clutchSlip - dt * 4);
 
@@ -2819,9 +2977,10 @@
         const iac = R.rpm < idle + 80 ? Math.min(1, Math.max(0, (idle + 80 - R.rpm) / 280) * 0.85) : 0;
         const load = (!R.cut && !R.shiftCd) ? Math.max(R.th, iac) : 0;
 
-        // Real-world forced induction boost & turbo lag physics
+        // Real-world forced induction boost & turbo lag physics (small disp + big turbo = slower spool)
         const tSize = u.turboSize || 0;
         const maxB = boostMax(u);
+        const dispLagFactor = Math.max(0.72, Math.min(1.45, 2.2 / Math.max(0.7, d)));
         let targetBoost = 0;
         let spoolRate = 3.0;
         if (ind.id === 'sc') {
@@ -2831,17 +2990,17 @@
           const lowStage = Math.max(0, Math.min(1, (R.rpm - 1100) / 1100)) * 0.58;
           const highStage = Math.max(0, Math.min(1, (R.rpm - 3100) / 1600)) * 0.42;
           targetBoost = maxB * (R.cut ? 0.35 : R.th) * (lowStage + highStage);
-          spoolRate = Math.max(1.4, ind.spool - tSize * ind.lag * 0.45);
+          spoolRate = Math.max(1.4, ind.spool - tSize * ind.lag * 0.42 * dispLagFactor);
         } else if (ind.id === 'vgt') {
           const vgtCurve = Math.max(0, Math.min(1, (R.rpm - 1050) / 1450));
           targetBoost = maxB * (R.cut ? 0.3 : R.th) * vgtCurve;
-          spoolRate = Math.max(2.0, ind.spool - tSize * ind.lag * 0.4);
+          spoolRate = Math.max(2.0, ind.spool - tSize * ind.lag * 0.38 * dispLagFactor);
         } else if (ind.id !== 'na') {
-          const lagRpm = ind.spoolRpm + tSize * 310 * ind.lag;
-          const spoolSpan = 1650 + tSize * 360 * ind.lag;
+          const lagRpm = ind.spoolRpm + tSize * 290 * ind.lag * dispLagFactor;
+          const spoolSpan = 1650 + tSize * 340 * ind.lag * dispLagFactor;
           const curve = Math.max(0, Math.min(1, (R.rpm - lagRpm) / spoolSpan));
           targetBoost = maxB * (R.cut ? 0.22 : R.th) * curve;
-          spoolRate = Math.max(0.9, ind.spool - tSize * ind.lag * 0.46);
+          spoolRate = Math.max(0.9, ind.spool - tSize * ind.lag * 0.44 * dispLagFactor);
         }
         R.boost += (targetBoost - R.boost) * Math.min(1, dt * spoolRate);
 
@@ -2852,14 +3011,17 @@
         const ratio = R.gear ? gs[R.gear - 1] * S.t.fd : 0;
         const rw = (R.v / 0.31) * ratio * 9.55;
 
-        // Clutch torque capacity & realistic slip!
+        // Clutch torque capacity & gentler slip (only when noticeably above capacity)
         let wheelT = rawT;
-        if (R.gear && !R.shiftCd && rawT > clutchCapacity(u)) {
-          const cap = clutchCapacity(u);
-          const excess = (rawT - cap) / Math.max(1, rawT);
-          wheelT = cap + (rawT - cap) * 0.18;
-          R.clutchSlip = Math.min(1, excess * 3.5);
-          if (Math.random() < dt * 0.6) say(tr('msgClutchSlip'), 1.5);
+        const cCap = clutchCapacity(u);
+        if (R.gear && !R.shiftCd && rawT > cCap * 1.12) {
+          const excess = (rawT - cCap * 1.12) / Math.max(1, rawT);
+          wheelT = cCap * 1.12 + (rawT - cCap * 1.12) * 0.45;
+          R.clutchSlip = Math.min(1, excess * 2.0);
+          if (R.clutchWarnCd <= 0) {
+            say(tr('msgClutchSlip'), 1.6);
+            R.clutchWarnCd = 11;
+          }
         }
 
         R.tqNow = Math.max(0, Math.round(rawT));
@@ -2918,17 +3080,34 @@
         F = Math.min(F, 9200);
         R.v = Math.max(0, R.v + (F - 0.38 * R.v * R.v - (R.v > 0 ? 150 + R.brk * 9200 : 0)) / 1150 * dt);
 
+        const fLim = fuelBoostLimit(u);
+        const effAfr = S.t.afr + Math.max(0, R.boost - fLim) * 2.2;
         const heatShield = matOf('head').heat + matOf('exhaust').heat;
-        const targetTemp = 82 + R.th * (R.rpm / 7000) * (36 + R.boost * 32 + Math.max(0, S.t.afr - 13) * 14 + R.clutchSlip * 14) - (u.cool * 10 + (u.oilCooler || 0) * 6.5 + u.ic * R.boost * 6.5 + u.oil * 2.5 + heatShield * 0.42) * R.th;
+        const targetTemp = 82 + R.th * (R.rpm / 7000) * (36 + R.boost * 34 + Math.max(0, effAfr - 13) * 15 + R.clutchSlip * 10) - (u.cool * 10 + (u.oilCooler || 0) * 6.5 + u.ic * R.boost * 8.0 + u.oil * 2.5 + heatShield * 0.42) * R.th;
         R.temp += (targetTemp - R.temp) * dt * 0.08;
 
-        // Real-time Knock & Valve Float checks!
+        // Real-time Knock, Valve Float, Block Overboost & Fuel Starvation checks!
         let dmg = 0;
         const sRpm = safeRpm(u);
         const vfRpm = valveFloatRpm(u);
+        const bLim = blockBoostLimit(u);
         R.knockOn = (S.t.ign > knockLim(u, R.boost) && R.th > 0.55 && R.rpm > 2000) ? 1 : 0;
         R.valveFloatOn = (R.rpm > vfRpm) ? 1 : 0;
 
+        if (R.boost > bLim && R.th > 0.45) {
+          dmg += (R.boost - bLim) * 7.5;
+          if (R.blockWarnCd <= 0) {
+            say(tr('msgBlockStress'), 1.8);
+            R.blockWarnCd = 6;
+          }
+        }
+        if (R.boost > fLim && R.th > 0.5 && R.rpm > 2500) {
+          dmg += (R.boost - fLim) * 3.0;
+          if (R.fuelWarnCd <= 0) {
+            say(tr('msgFuelStarve'), 1.6);
+            R.fuelWarnCd = 7;
+          }
+        }
         if (R.knockOn) {
           dmg += 3.6;
           if (Math.random() < dt * 0.7) say(tr('msgKnock'), 1.3);
@@ -3923,15 +4102,7 @@
         if (!a) return;
         const p = (performance.now() - a.t0) / a.dur;
         if (p >= 1) {
-          const retTab = a.returnTab;
-          const retSub = a.returnSub;
-          R.installAnim = null;
-          const appEl = document.getElementById('app');
-          if (appEl) appEl.classList.remove('installing');
-          if (retTab === 'build') {
-            R.buildSub = typeof retSub === 'number' ? retSub : R.buildSub;
-            switchTab('build');
-          }
+          finishInstallAnim();
           return;
         }
 
@@ -4048,6 +4219,11 @@
           ctx.font = '700 11px -apple-system, sans-serif';
           ctx.fillText(a.gain > 0 ? `+${a.gain} ${tr('hp')} · ${tr('msgInstalled')}` : tr('msgInstalled'), w / 2, slideY + 35);
         }
+
+        // Subtle tap-to-skip hint at bottom of stage
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.62)';
+        ctx.font = '600 10.5px -apple-system, sans-serif';
+        ctx.fillText(tr('tapToSkip'), w / 2, h - 10);
       }
 
       // Visible Clutch Pack Assembly mounted on the flywheel
@@ -4837,20 +5013,22 @@
         </div>`;
 
         if (R.buildSub === 0) {
-          // Displacement Unlock + Free Selection Slider
+          // Displacement Unlock + Free Selection Slider + Live Power Estimate
           const maxU = maxUnlockedDisp();
           const curD = disp();
+          const est = calcStats(S.u, S.mats, typeOf('ind'), curD);
           const canUnlockMore = maxU < e[4] - 0.01;
           const upPrice = dispUnlockPrice();
           html += `<div class="card">
             <div class="card-row">
               <div class="grow">
-                <h3>${L.dispTitle}: <span id="dispCurLbl" style="color:var(--accent);">${curD}</span> ${L.l}</h3>
-                <p>${L.unlockedTo} <b>${maxU} / ${e[4]} ${L.l}</b> · ${L.dispHint}</p>
+                <h3>${L.dispTitle}: <span id="dispCurLbl" style="color:var(--accent);">${curD.toFixed(1)}</span> ${L.l}</h3>
+                <p>${L.unlockedTo} <b>${maxU} / ${e[4]} ${L.l}</b> · <span id="dispEstLbl" style="color:#86efac;font-weight:700;">${L.estPower}: ~${est[0]} ${L.hp} · ${est[1]} ${L.nm}</span></p>
               </div>
               <button class="btn" data-act="dispUp" ${!canUnlockMore || S.m < upPrice ? 'disabled' : ''}>${canUnlockMore ? `+0.3 ${L.l} · ${upPrice} ⚙` : L.max}</button>
             </div>
             <input type="range" id="dispRange" min="0.5" max="${maxU}" step="0.1" value="${curD}" ${maxU <= 0.5 ? 'disabled' : ''} />
+            <p style="margin-top:4px;">${L.dispHint}</p>
           </div>`;
 
           const sections = [
@@ -4865,7 +5043,8 @@
               const owned = S.own.includes(i);
               const active = i === S.e;
               const tagCls = en[1] === 'B' ? 'boxer' : en[1] === 'V' ? 'vblock' : '';
-              const hpPct = typeof S.engHp[i] === 'number' ? Math.round(S.engHp[i]) : 100;
+              const ed = S.engData && S.engData[i];
+              const hpPct = ed && typeof ed.hp === 'number' ? Math.round(ed.hp) : (typeof S.engHp[i] === 'number' ? Math.round(S.engHp[i]) : 100);
               html += `<div class="card card-row">
                 <div class="grow">
                   <h3>${en[0]}<span class="eng-tag ${tagCls}">${en[2]} ${L.cyl}</span></h3>
@@ -4879,6 +5058,8 @@
           });
         } else {
           // Helper to render a single upgrade card with explicit +HP / +Nm gain
+          const bLimBlock = blockBoostLimit();
+          const bLimFuel = fuelBoostLimit();
           const partCard = (k) => {
             const [nm, ds] = L.parts[k];
             const lvl = S.u[k] || 0;
@@ -4891,17 +5072,29 @@
 
             let extraPill = '';
             if (k === 'clutch') extraPill = `<span class="sub-pill amber">${L.clutchNames[Math.min(4, lvl)]} · ${clutchCapacity()} ${L.nm}</span>`;
-            if (k === 'turboSize') extraPill = `<span class="sub-pill cyan">${L.turboSizes[Math.min(4, lvl)]} · max ${boostCapHardware()} ${L.bar}</span>`;
+            if (k === 'turboSize') {
+              const hw = boostCapHardware();
+              const overB = hw > bLimBlock;
+              extraPill = `<span class="sub-pill cyan">${L.turboSizes[Math.min(4, lvl)]} · max ${hw} ${L.bar}${overB ? ` (блок ${bLimBlock})` : ''}</span>`;
+            }
+            if (k === 'fuel' && hasTurbo()) extraPill = `<span class="sub-pill cyan">до ${bLimFuel} ${L.bar}</span>`;
             if (k === 'gb') extraPill = `<span class="sub-pill">${GEAR_SETS[Math.min(3, lvl)].length} SPD</span>`;
 
             let diff = '';
             if (!maxed) {
-              const nx = calcStats({ ...S.u, [k]: lvl + 1 });
+              const nextU = { ...S.u, [k]: lvl + 1 };
+              // For turboSize, compare at hardware boost cap so preview always shows true potential gain!
+              const curRef = k === 'turboSize' ? calcStats(S.u, S.mats, typeOf('ind'), undefined, boostCapHardware(S.u)) : now;
+              const nx = k === 'turboSize'
+                ? calcStats(nextU, S.mats, typeOf('ind'), undefined, boostCapHardware(nextU))
+                : calcStats(nextU);
               const d = [];
-              const dHp = nx[0] - now[0];
-              const dTq = nx[1] - now[1];
-              const dRpm = nx[2] - now[2];
-              const dVf = nx[3] - now[3];
+              const dHp = nx[0] - curRef[0];
+              const dTq = nx[1] - curRef[1];
+              const dRpm = nx[2] - curRef[2];
+              const dVf = nx[3] - curRef[3];
+              if (k === 'turboSize') d.push(`+0.20 ${L.bar}`);
+              if (k === 'fuel' && hasTurbo()) d.push(`→ ${fuelBoostLimit(nextU)} ${L.bar}`);
               if (dHp !== 0) d.push(`${dHp > 0 ? '+' : ''}${dHp} ${L.hp}`);
               if (dTq !== 0) d.push(`${dTq > 0 ? '+' : ''}${dTq} ${L.nm}`);
               if (dRpm > 0) d.push(`+${dRpm} ${L.rpm}`);
@@ -4923,15 +5116,25 @@
           // Group 1: Induction & Air
           html += `<div class="group-header"><span class="group-dot"></span><span>${L.groups.air}</span></div>`;
           const indDef = L.types.ind;
-          html += `<div class="card"><h3>${indDef.title}</h3><div class="type-grid">`;
+          const naBase = calcStats(S.u, S.mats, TYPE_DEFS.ind[0], undefined, 0);
+          html += `<div class="card"><h3>${indDef.title} <span style="font-size:10px;font-weight:700;color:#94a3b8;float:right;">блок ≤ ${bLimBlock} ${L.bar}</span></h3><div class="type-grid">`;
           TYPE_DEFS.ind.forEach((item) => {
             const owned = S.ownTypes.ind.includes(item.id);
             const active = S.types.ind === item.id;
             const [nm, ds] = indDef.items[item.id];
+            const itemBar = item.id === 'na' ? 0 : boostCapHardware(S.u, item);
+            const itemStats = calcStats(S.u, S.mats, item, undefined, itemBar);
+            const dHp = itemStats[0] - naBase[0];
+            const dTq = itemStats[1] - naBase[1];
+            const estGain = item.id === 'na'
+              ? `${naBase[0]} ${L.hp}`
+              : `${dHp >= 0 ? '+' : ''}${dHp} ${L.hp} · ${dTq >= 0 ? '+' : ''}${dTq} ${L.nm} · ${itemBar} ${L.bar}`;
+            const warnDot = itemBar > bLimBlock ? ' ⚠' : '';
             html += `<button class="mat-btn ${active ? 'active' : ''}" data-act="type:ind:${item.id}" ${!owned && S.m < item.price ? 'disabled' : ''}>
               <div class="mat-info">
-                <div class="mat-name">${nm}</div>
+                <div class="mat-name">${nm}${warnDot}</div>
                 <div class="mat-eff" style="color:${active ? '#86efac' : '#94a3b8'};white-space:normal;">${ds}</div>
+                <div class="mat-eff" style="color:${itemBar > bLimBlock ? '#fbbf24' : '#38bdf8'};font-weight:700;margin-top:2px;">${estGain}</div>
                 <div class="mat-price ${owned ? 'mat-owned' : ''}" style="margin-top:2px;">${active ? '✓ ' + L.active : owned ? L.equip : `${item.price} ⚙`}</div>
               </div>
             </button>`;
@@ -5004,6 +5207,7 @@
               if (dHp > 0) parts.push(`+${dHp} ${L.hp}`);
               if (dTq > 0) parts.push(`+${dTq} ${L.nm}`);
               if (dRpm > 0) parts.push(`+${dRpm} ${L.rpm}`);
+              if (nextItem.boostCap) parts.push(`+${(nextItem.boostCap - (list[Math.max(0, curIdx)].boostCap || 0)).toFixed(2)} ${L.bar}`);
               if (parts.length) diff = `<p class="diff-line">${parts.join(' · ')}</p>`;
               else if (def.eff && def.eff[nextItem.id]) diff = `<p class="diff-line">${def.eff[nextItem.id]}</p>`;
             }
@@ -5030,9 +5234,15 @@
         const dr = document.getElementById('dispRange');
         if (dr) {
           dr.addEventListener('input', () => {
-            S.dispSel[S.e] = parseFloat(dr.value);
+            const val = parseFloat(dr.value);
+            S.dispSel[S.e] = val;
             const lbl = document.getElementById('dispCurLbl');
-            if (lbl) lbl.textContent = S.dispSel[S.e].toFixed(1);
+            if (lbl) lbl.textContent = val.toFixed(1);
+            const estLbl = document.getElementById('dispEstLbl');
+            if (estLbl) {
+              const estNow = calcStats(S.u, S.mats, typeOf('ind'), val);
+              estLbl.textContent = `${L.estPower}: ~${estNow[0]} ${L.hp} · ${estNow[1]} ${L.nm}`;
+            }
             save();
           });
         }
@@ -5046,6 +5256,8 @@
         if (S.t.lim > maxLim) S.t.lim = maxLim;
         if (S.t.lim < 4000) S.t.lim = 4000;
         const hwBoost = boostCapHardware();
+        const bLimBlock = blockBoostLimit();
+        const bLimFuel = fuelBoostLimit();
         const s = calcStats();
         const vfRpm = s[3];
         const kLim = Math.round(knockLim(S.u, boostMax()));
@@ -5079,6 +5291,7 @@
           const effStep = k === 'lim' ? 100 : step;
           const valClamped = Math.min(effMax, S.t[k]);
           const valLbl = k === 'lim' ? `${S.t[k]} / ${s[2]}` : (k === 'boost' ? `${valClamped.toFixed(1)} / ${hwBoost.toFixed(1)}` : `${S.t[k]}`);
+          const extraDesc = k === 'boost' && hasTurbo() ? ` · блок ≤ ${bLimBlock} ${L.bar}, топл. ≤ ${bLimFuel} ${L.bar}` : '';
 
           let markerHtml = '';
           if (k === 'ign') {
@@ -5087,6 +5300,10 @@
           } else if (k === 'lim') {
             const pctVf = Math.max(5, Math.min(98, ((vfRpm - min) / (effMax - min)) * 100));
             markerHtml = `<div class="limit-bar"><span class="limit-safe" style="width:${pctVf}%"></span><span class="limit-mark amber" style="left:${pctVf}%"></span></div>`;
+          } else if (k === 'boost' && hasTurbo()) {
+            const safeB = Math.min(bLimBlock, bLimFuel);
+            const pctB = Math.max(5, Math.min(98, ((safeB - min) / Math.max(0.1, effMax - min)) * 100));
+            markerHtml = `<div class="limit-bar"><span class="limit-safe" style="width:${pctB}%"></span><span class="limit-mark" style="left:${pctB}%"></span></div>`;
           } else if (k === 'afr') {
             const pkPct = ((12.8 - min) / (max - min)) * 100;
             markerHtml = `<div class="limit-bar"><span class="limit-safe" style="left:${pkPct - 12}%;width:24%;"></span><span class="limit-mark cyan" style="left:${pkPct}%"></span></div>`;
@@ -5096,7 +5313,7 @@
             <div class="card-row"><h3>${nm}</h3><h3 id="tv_${k}" style="color:var(--accent);font-variant-numeric:tabular-nums;">${valLbl}</h3></div>
             ${markerHtml}
             <input type="range" data-tune="${k}" min="${min}" max="${effMax}" step="${effStep}" value="${valClamped}" ${dis ? 'disabled' : ''} />
-            <p>${ds}</p>
+            <p>${ds}${extraDesc}</p>
           </div>`;
         });
         html += `<div class="card card-row">
@@ -5114,11 +5331,17 @@
         if (!r || !w) return;
         const L = LANG[S.opt.lang];
         const s = calcStats();
+        const b = boostMax();
         r.textContent = `${L.tuneSummary}: ${s[0]} ${L.hp} · ${s[1]} ${L.nm} · ${L.safe} ${s[2]} ${L.rpm}`;
-        if (S.t.ign > knockLim(S.u, boostMax())) { w.textContent = L.warnKnock; w.className = 'bad-line'; }
+        if (S.t.ign > knockLim(S.u, b)) { w.textContent = L.warnKnock; w.className = 'bad-line'; }
+        else if (b > blockBoostLimit()) { w.textContent = L.warnBlockBoost; w.className = 'bad-line'; }
+        else if (b > fuelBoostLimit()) { w.textContent = L.warnFuel; w.className = 'warn-line'; }
         else if (S.t.lim > s[3]) { w.textContent = L.warnFloat; w.className = 'warn-line'; }
-        else if (s[1] > clutchCapacity()) { w.textContent = L.warnClutch; w.className = 'warn-line'; }
+        else if (b >= 0.95 && !(S.u.ic || 0)) { w.textContent = L.warnIc; w.className = 'warn-line'; }
+        else if (b >= 1.35 && !(S.u.ign || 0)) { w.textContent = L.warnIgn; w.className = 'warn-line'; }
+        else if (b >= 1.05 && !(S.u.ex || 0) && S.types.exStyle === 'stock') { w.textContent = L.warnEx; w.className = 'warn-line'; }
         else if (S.t.lim > s[2]) { w.textContent = L.warnLim; w.className = 'warn-line'; }
+        else if (s[1] > clutchCapacity() * 1.18) { w.textContent = L.warnClutch; w.className = 'warn-line'; }
         else { w.textContent = L.warnOk; w.className = 'ok-line'; }
       }
 
@@ -5298,7 +5521,9 @@
           const p = dispUnlockPrice();
           if (S.m >= p && maxUnlockedDisp() < eng()[4] - 0.01) {
             S.m -= p;
-            S.dispLvl[S.e] = (S.dispLvl[S.e] || 0) + 1;
+            const nextLvl = curDispLvl() + 1;
+            S.dispLvlGlobal = nextLvl;
+            S.dispLvl[S.e] = nextLvl;
             S.dispSel[S.e] = maxUnlockedDisp();
             save();
             renderBuild();
@@ -5308,19 +5533,20 @@
         }
         if (k === 'eng') {
           const idx = parseInt(a, 10);
-          if (!S.engHp) S.engHp = {};
-          S.engHp[S.e] = S.hp;
-          if (!S.own.includes(idx)) {
+          syncCurrentEngineToData();
+          const isNew = !S.own.includes(idx);
+          if (isNew) {
             if (S.m < ENGINES[idx][5]) return;
             S.m -= ENGINES[idx][5];
             S.own.push(idx);
+            // Newly purchased engine starts completely stock (displacement unlock stays global!)
+            S.engData[idx] = DEF_ENG_DATA();
             S.engHp[idx] = 100;
           }
           S.e = idx;
-          S.hp = typeof S.engHp[idx] === 'number' ? S.engHp[idx] : 100;
+          loadEngineData(idx);
           const maxLim = Math.max(4000, Math.floor(safeRpm() / 100) * 100);
           if (S.t.lim > maxLim) S.t.lim = maxLim;
-          R.mode = 'off'; R.rpm = 0; R.v = 0; R.gear = 0; R.boost = 0; R.peakRpm = 0;
           save();
           triggerInstall('head', ENGINES[idx][0], 0);
           return;
@@ -5336,9 +5562,15 @@
         if (k === 'buy') {
           const pr = partPrice(a);
           if ((S.u[a] || 0) < maxPartLvl(a) && S.m >= pr) {
+            const oldHw = a === 'turboSize' ? boostCapHardware() : 0;
             const before = calcStats()[0];
             S.m -= pr;
             S.u[a] = (S.u[a] || 0) + 1;
+            if (a === 'turboSize') {
+              const newHw = boostCapHardware();
+              // Raise tune boost target to the new cap if player was at/near the old cap
+              if (S.t.boost >= oldHw - 0.15) S.t.boost = newHw;
+            }
             const gain = Math.max(0, calcStats()[0] - before);
             save();
             triggerInstall(a, LANG[S.opt.lang].parts[a][0], gain);
@@ -5490,6 +5722,14 @@
         window.__pwaPrompt = e;
         if (R.tab === 'opts') renderOpts();
       });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (R.installAnim && performance.now() - R.installAnim.t0 > 140) {
+          e.preventDefault();
+          e.stopPropagation();
+          finishInstallAnim();
+        }
+      }, true);
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) { R.gasTarget = 0; R.brk = 0; save(); if (audio.ctx) audio.ctx.suspend().catch(() => {}); }
