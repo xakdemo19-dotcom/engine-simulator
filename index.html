@@ -6455,14 +6455,36 @@
         }
       }
 
+      function snapTuneVal(raw, step, min, max) {
+        const st = step > 0 ? step : 0.1;
+        const decimals = st < 1 ? Math.max(0, (String(st).split('.')[1] || '').length) : 0;
+        let v = Math.round(raw / st) * st;
+        if (typeof min === 'number') v = Math.max(min, v);
+        if (typeof max === 'number') v = Math.min(max, v);
+        return decimals > 0 ? +v.toFixed(decimals) : Math.round(v);
+      }
+
+      function fmtTuneVal(k, val, s, hwBoost) {
+        if (k === 'lim') return `${Math.round(val)} / ${s[2]}`;
+        if (k === 'boost') return `${Number(val).toFixed(1)} / ${(hwBoost !== undefined ? hwBoost : boostCapHardware()).toFixed(1)}`;
+        if (k === 'ign') return `${Math.round(val)}`;
+        if (k === 'afr' || k === 'fd') return `${Number(val).toFixed(1)}`;
+        return `${val}`;
+      }
+
       function renderTune() {
         const L = LANG[S.opt.lang];
         const e = eng();
         const fixCost = Math.round((100 - S.hp) * 4);
         const maxLim = Math.max(4000, Math.floor((safeRpm() + 600) / 100) * 100);
-        if (S.t.lim > maxLim) S.t.lim = maxLim;
-        if (S.t.lim < 4000) S.t.lim = 4000;
         const hwBoost = boostCapHardware();
+        // Snap any previously saved unrounded float values to their proper step
+        TUNE_DEFS.forEach(([k, min, max, step]) => {
+          const effMax = k === 'lim' ? maxLim : (k === 'boost' ? Math.max(0.5, hwBoost) : max);
+          if (typeof S.t[k] === 'number' && !isNaN(S.t[k])) {
+            S.t[k] = snapTuneVal(S.t[k], step, min, effMax);
+          }
+        });
         const bLimBlock = blockBoostLimit();
         const bLimFuel = fuelBoostLimit();
         const s = calcStats();
@@ -6523,8 +6545,8 @@
           const dis = k === 'boost' && !hasTurbo();
           const effMax = k === 'lim' ? maxLim : (k === 'boost' ? Math.max(0.5, hwBoost) : max);
           const effStep = k === 'lim' ? 100 : step;
-          const valClamped = Math.min(effMax, Math.max(min, S.t[k]));
-          const valLbl = k === 'lim' ? `${S.t[k]} / ${s[2]}` : (k === 'boost' ? `${valClamped.toFixed(1)} / ${hwBoost.toFixed(1)}` : `${S.t[k]}`);
+          const valClamped = snapTuneVal(S.t[k], effStep, min, effMax);
+          const valLbl = fmtTuneVal(k, valClamped, s, hwBoost);
           const extraDesc = k === 'boost' && hasTurbo() ? ` · ${L.blockLimitLbl} ${bLimBlock.toFixed(2)}, ${L.fuelLimitLbl} ${bLimFuel.toFixed(2)} ${L.bar}` : '';
           const w = tuneWarnFor(k, s);
           const cardCls = w ? (w.cls === 'bad' ? 'limit-exceeded' : w.cls === 'warn' ? 'limit-warn' : '') : '';
@@ -6955,18 +6977,34 @@
       document.addEventListener('input', (ev) => {
         const tk = ev.target.dataset && ev.target.dataset.tune;
         if (!tk) return;
-        S.t[tk] = parseFloat(ev.target.value);
+        const raw = parseFloat(ev.target.value);
+        const step = parseFloat(ev.target.dataset.step) || 0.1;
+        const min = parseFloat(ev.target.min);
+        const max = parseFloat(ev.target.max);
+        S.t[tk] = snapTuneVal(raw, step, isNaN(min) ? undefined : min, isNaN(max) ? undefined : max);
         const s = calcStats();
         const lbl = document.getElementById(`tv_${tk}`);
-        if (lbl) {
-          if (tk === 'lim') lbl.textContent = `${S.t[tk]} / ${s[2]}`;
-          else if (tk === 'boost') lbl.textContent = `${S.t[tk].toFixed(1)} / ${boostCapHardware().toFixed(1)}`;
-          else lbl.textContent = S.t[tk];
-        }
+        if (lbl) lbl.textContent = fmtTuneVal(tk, S.t[tk], s);
         syncTuneSliderUI(tk, s);
         if (tk === 'boost' || tk === 'afr') syncTuneSliderUI('ign', s);
         updateTuneSummary(s);
         drawDyno(s);
+        saveSoon();
+      });
+
+      document.addEventListener('change', (ev) => {
+        const tk = ev.target.dataset && ev.target.dataset.tune;
+        if (!tk) return;
+        const step = parseFloat(ev.target.dataset.step) || 0.1;
+        const min = parseFloat(ev.target.min);
+        const max = parseFloat(ev.target.max);
+        const snapped = snapTuneVal(parseFloat(ev.target.value), step, isNaN(min) ? undefined : min, isNaN(max) ? undefined : max);
+        S.t[tk] = snapped;
+        ev.target.value = snapped;
+        ev.target.style.setProperty('--control-value', snapped);
+        const s = calcStats();
+        const lbl = document.getElementById(`tv_${tk}`);
+        if (lbl) lbl.textContent = fmtTuneVal(tk, snapped, s);
         saveSoon();
       });
 
