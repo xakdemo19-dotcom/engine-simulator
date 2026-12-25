@@ -5554,67 +5554,166 @@
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.8, r * 0.14), 0, Math.PI * 2); ctx.fill();
       }
 
-      // True Side-Cutaway Crankshaft: N+1 main journals, bearing caps, crank webs & counterweights
+      // Cross-hatched cutaway steel pattern & cylindrical metal shading helper (from inline4_v2.html)
+      let _hatchPat = null;
+      function getHatchPattern(ctx) {
+        if (_hatchPat) return _hatchPat;
+        const p = document.createElement('canvas');
+        p.width = p.height = 8;
+        const q = p.getContext('2d');
+        q.fillStyle = '#4a515b'; q.fillRect(0, 0, 8, 8);
+        q.strokeStyle = '#64707e'; q.lineWidth = 1;
+        q.beginPath(); q.moveTo(0, 8); q.lineTo(8, 0); q.stroke();
+        _hatchPat = ctx.createPattern(p, 'repeat');
+        return _hatchPat;
+      }
+      function _mixHex(h, k) {
+        const n = parseInt(h.slice(1), 16);
+        const f = v => Math.max(0, Math.min(255, v * k | 0));
+        return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`;
+      }
+      function drawMetalBox(ctx, x, y, w, h, f, st = '#0a0c0f') {
+        if (w <= 0 || h <= 0) return;
+        let fill = f;
+        if (typeof f === 'string' && f[0] === '#' && f.length === 7 && w > 3.5 && h > 3.5) {
+          const g = w > h ? ctx.createLinearGradient(0, y, 0, y + h) : ctx.createLinearGradient(x, 0, x + w, 0);
+          g.addColorStop(0, _mixHex(f, 0.58));
+          g.addColorStop(0.36, _mixHex(f, 1.32));
+          g.addColorStop(1, _mixHex(f, 0.52));
+          fill = g;
+        }
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, Math.min(2.2, w / 2, h / 2));
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (st) { ctx.strokeStyle = st; ctx.lineWidth = 0.8; ctx.stroke(); }
+      }
+
+      // True Side-Cutaway Crankshaft: hatched main caps, bronze shells, main shaft segments, dynamic counterweight webs
       function drawSideCrankshaft(ctx, centers, cy, rCrank, bore, theta, crankCol) {
         if (!centers.length) return;
         const N = centers.length;
         const step = N > 1 ? centers[1] - centers[0] : bore * 1.9;
-        const jR = Math.max(4.8, bore * 0.13);
-        const pinR = Math.max(3.6, bore * 0.105);
-        const webW = Math.max(4.5, bore * 0.11);
-        const leftSnout = centers[0] - step * 0.56;
-        const rightFlange = centers[N - 1] + step * 0.56;
+        const jR = Math.max(5.5, bore * 0.14);
+        const pinR = Math.max(4.6, bore * 0.125);
+        const webW = Math.max(5.5, bore * 0.14);
+        const sScale = rCrank / 40;
+        const leftSnout = centers[0] - step * 0.58;
+        const rightFlange = centers[N - 1] + step * 0.58;
+        const H = getHatchPattern(ctx);
 
-        // Continuous center main-axis shaft behind crank webs (machined steel gradient)
-        const sg = ctx.createLinearGradient(0, cy - jR, 0, cy + jR);
-        sg.addColorStop(0, '#475569'); sg.addColorStop(0.35, '#e2e8f0');
-        sg.addColorStop(0.7, crankCol); sg.addColorStop(1, '#1e293b');
-        ctx.fillStyle = sg;
-        ctx.fillRect(leftSnout, cy - jR * 0.86, rightFlange - leftSnout, jR * 1.72);
-
-        // N+1 Main Bearing Journals with bronze shells & bolted main caps
+        // N+1 Main Bearing Supports (cross-hatched cutaway caps + bronze shells)
         for (let i = 0; i <= N; i++) {
           const jx = N === 1
-            ? (i === 0 ? centers[0] - bore * 0.52 : centers[0] + bore * 0.52)
+            ? (i === 0 ? centers[0] - bore * 0.54 : centers[0] + bore * 0.54)
             : centers[0] - step * 0.5 + i * step;
-          ctx.fillStyle = '#334155';
-          ctx.fillRect(jx - 4.5, cy + jR * 0.55, 9, jR * 1.25);
-          ctx.fillStyle = '#d97706';
-          ctx.fillRect(jx - 4, cy - jR * 1.05, 8, jR * 2.1);
-          ctx.fillStyle = sg;
-          ctx.fillRect(jx - 3.2, cy - jR * 0.96, 6.4, jR * 1.92);
-          drawHexBolt(ctx, jx, cy + jR * 1.45, 1.5, '#cbd5e1');
+          drawMetalBox(ctx, jx - 7, cy - jR * 1.1, 14, jR * 2.8, H, '#1e293b');
+          drawMetalBox(ctx, jx - 5.5, cy - jR * 1.15, 11, jR * 2.3, '#c9a14a', '#25333d');
+          drawHexBolt(ctx, jx, cy + jR * 1.45, 1.5, '#e2e8f0');
         }
 
-        // Per-cylinder crank webs (counterweights) & eccentric crankpin at exact firing phase
+        // Continuous machined steel main-axis shaft segments
+        const leftBound = N === 1 ? centers[0] - bore * 0.54 : centers[0] - step * 0.5;
+        drawMetalBox(ctx, leftSnout, cy - jR * 0.85, (leftBound - leftSnout) + 4, jR * 1.7, '#94a3b8');
+        for (let i = 1; i < N; i++) {
+          const mid = centers[i - 1] + step * 0.5;
+          drawMetalBox(ctx, mid - step * 0.16, cy - jR * 0.85, step * 0.32, jR * 1.7, '#94a3b8');
+        }
+        const rightBound = N === 1 ? centers[0] + bore * 0.54 : centers[N - 1] + step * 0.5;
+        drawMetalBox(ctx, rightBound - 4, cy - jR * 0.85, (rightFlange - rightBound) + 4, jR * 1.7, '#94a3b8');
+
+        // Per-cylinder crank webs with exact 3D counterweight polygon projection (inline4_v2.html)
+        const webPoly = [[56, 18], [56, -18], [0, 30], [0, -30], [-48, 36], [-48, -36], [-58, 0]];
         for (let i = 0; i < N; i++) {
           const cx = centers[i];
-          const phi = theta + (i * Math.PI * 4) / N;
-          const pinY = cy - Math.cos(phi) * rCrank;
-          const cwY = cy + Math.cos(phi) * rCrank * 1.08;
-          const depthScale = 0.7 + 0.3 * Math.sin(phi);
-          const halfPinW = Math.max(5.5, bore * 0.17);
-          // Forged crank webs flanking the crankpin
-          for (const s of [-1, 1]) {
-            const wx = cx + s * (halfPinW + webW * 0.5) - webW * 0.5;
-            const yTop = Math.min(pinY - pinR, cwY - pinR * 1.25);
-            const yBot = Math.max(pinY + pinR, cwY + pinR * 1.25);
-            ctx.fillStyle = depthScale > 0.7 ? '#475569' : '#334155';
-            ctx.beginPath(); ctx.roundRect(wx, yTop, webW, yBot - yTop, 2.2); ctx.fill();
-            ctx.strokeStyle = 'rgba(226,232,240,0.28)'; ctx.lineWidth = 0.8; ctx.stroke();
-            // Counterweight lobe opposite the pin
-            ctx.fillStyle = crankCol;
-            ctx.beginPath(); ctx.roundRect(wx - 0.8, cwY - pinR * 1.15, webW + 1.6, pinR * 2.3, 2.8); ctx.fill();
-          }
-          // Eccentric crankpin journal between the two webs
-          const pg = ctx.createLinearGradient(0, pinY - pinR, 0, pinY + pinR);
-          pg.addColorStop(0, '#94a3b8'); pg.addColorStop(0.4, '#f8fafc'); pg.addColorStop(1, '#1e293b');
-          ctx.fillStyle = pg;
-          ctx.beginPath(); ctx.roundRect(cx - halfPinW, pinY - pinR * 0.85, halfPinW * 2, pinR * 1.7, 2); ctx.fill();
-          // Oil gallery hole
+          const f = theta + (i * Math.PI * 4) / N;
+          const pinY = cy - Math.cos(f) * rCrank;
+          const proj = webPoly.map(([u, w]) => (u * Math.cos(f) - w * Math.sin(f)) * sScale);
+          const yTop = cy - Math.max(...proj);
+          const webH = Math.max(...proj) - Math.min(...proj);
+          const halfPinW = Math.max(7.5, bore * 0.2);
+
+          // Left & right forged crank webs flanking the crankpin
+          drawMetalBox(ctx, cx - halfPinW - webW, yTop, webW, webH, crankCol === '#94a3b8' ? '#56656f' : crankCol, '#0f172a');
+          drawMetalBox(ctx, cx + halfPinW, yTop, webW, webH, crankCol === '#94a3b8' ? '#56656f' : crankCol, '#0f172a');
+          // Horizontal crankpin journal between the two webs
+          drawMetalBox(ctx, cx - halfPinW, pinY - pinR * 0.82, halfPinW * 2, pinR * 1.64, '#c3c9d0', '#1e293b');
           ctx.fillStyle = '#0f172a';
           ctx.beginPath(); ctx.arc(cx, pinY, 1.3, 0, Math.PI * 2); ctx.fill();
         }
+      }
+
+      // Compact Dual-View PiP window (bottom-right of upper canvas) showing the perpendicular cutaway view
+      function drawSecondaryViewPip(ctx, w, h, e) {
+        const pw = Math.min(138, Math.max(98, w * 0.28));
+        const ph = Math.min(126, Math.max(94, h * 0.31));
+        const px = w - pw - 10;
+        const py = Math.max(54, h - ph - 10);
+        const type = e[1];
+        const th = R.theta;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(11, 15, 22, 0.82)';
+        ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        const cx = px + pw * 0.5;
+        const cy = py + ph * 0.68;
+        ctx.font = '700 8.5px -apple-system, sans-serif';
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.78)';
+        ctx.textAlign = 'left';
+        const lbl = type === 'I' ? (S.opt.lang === 'ru' ? 'ВИД СПЕРЕДИ' : 'FRONT VIEW')
+                  : type === 'B' ? (S.opt.lang === 'ru' ? 'СПЕРЕДИ (ОППОЗ.)' : 'FRONT (BOXER)')
+                  : (S.opt.lang === 'ru' ? 'ВИД СБОКУ' : 'SIDE VIEW');
+        ctx.fillText(lbl, px + 8, py + 13);
+
+        if (type === 'I') {
+          // Front cutaway: 2:1 cam pulleys, timing belt loop, tensioner & real X-Y crank/rod!
+          const cr = ph * 0.13;
+          const rLen = ph * 0.31;
+          const camY = py + ph * 0.26;
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 18, camY); ctx.lineTo(cx + 18, camY);
+          ctx.lineTo(cx + cr + 1, cy); ctx.lineTo(cx - cr - 1, cy);
+          ctx.closePath(); ctx.stroke();
+          // Pulleys (2:1 ratio)
+          drawSprocket(ctx, cx - 18, camY, 10, th * 0.5, '#f59e0b');
+          drawSprocket(ctx, cx + 18, camY, 10, th * 0.5, '#38bdf8');
+          drawSprocket(ctx, cx, cy, 11, th, '#94a3b8');
+          // Orbiting crankpin + swinging rod + vertical piston
+          const bx = cx + Math.sin(th) * (cr * 0.65);
+          const by = cy - Math.cos(th) * (cr * 0.65);
+          const wy = cy - Math.cos(th) * (cr * 0.65) - Math.sqrt(Math.max(1, rLen * rLen - (bx - cx) ** 2));
+          ctx.strokeStyle = '#d4a373'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx, wy); ctx.stroke();
+          drawMetalBox(ctx, cx - 10, wy - 7, 20, 12, '#cbd5e1', '#0f172a');
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'B') {
+          // Boxer front cutaway: horizontally opposed pistons moving symmetrically in/out
+          const r = pw * 0.1;
+          const off = Math.cos(th) * r;
+          ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.4;
+          ctx.strokeRect(px + 12, py + ph * 0.42, pw - 24, ph * 0.28);
+          drawMetalBox(ctx, cx - 22 - off, py + ph * 0.46, 12, ph * 0.2, '#cbd5e1');
+          drawMetalBox(ctx, cx + 10 + off, py + ph * 0.46, 12, ph * 0.2, '#cbd5e1');
+          ctx.strokeStyle = '#d4a373'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(cx - 10 - off, py + ph * 0.56); ctx.lineTo(cx + 10 + off, py + ph * 0.56); ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(cx, py + ph * 0.56, 5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // V / VR / W side cutaway: compact row of cylinders along horizontal crank axis
+          const n = Math.min(6, Math.max(2, Math.round(e[2] / (type === 'W' ? 4 : 2))));
+          const step = (pw - 32) / n;
+          drawMetalBox(ctx, px + 14, cy - 3, pw - 28, 6, '#94a3b8');
+          for (let i = 0; i < n; i++) {
+            const x = px + 16 + step * (i + 0.5);
+            const f = th + (i * Math.PI * 4) / n;
+            const pyOff = Math.cos(f) * (ph * 0.14);
+            drawMetalBox(ctx, x - 2.5, cy - ph * 0.22 - pyOff, 5, ph * 0.22 + pyOff, '#c9a14a');
+            drawMetalBox(ctx, x - 6, cy - ph * 0.28 - pyOff, 12, 9, '#cbd5e1');
+          }
+        }
+        ctx.restore();
       }
 
       // True Side-Cutaway Flywheel + Starter Ring Gear + Clutch Pack & Pressure Plate
@@ -5850,7 +5949,7 @@
               ctx.save();
               ctx.translate(cx + side * 6, oy);
               ctx.rotate(side * (Math.PI / 2));
-              drawCylinderUnit(ctx, bore, stroke, rod, R.theta + off, !!S.opt.labels && perSide <= 2, side, { compact: perSide >= 3 });
+              drawCylinderUnit(ctx, bore, stroke, rod, R.theta + off, !!S.opt.labels && perSide <= 2, side, { compact: perSide >= 3, sideView: true, hideCw: true });
               ctx.restore();
             }
           }
@@ -5868,9 +5967,9 @@
           const rCrank = stroke * 0.5;
           const cylLen = rod + rCrank + bore * 1.12;
 
-          // Subtle oblique depth offset for rear cylinder pairs so you see ALL cylinders cleanly!
-          const depthStepX = perBank > 1 ? Math.min(7.5, 22 / perBank) : 0;
-          const depthStepY = perBank > 1 ? Math.min(5.5, 16 / perBank) : 0;
+          // Clean single-plane front cutaway (no overlapping rear cylinders cluttering the view!)
+          const depthStepX = 0;
+          const depthStepY = 0;
           const midOffX = ((perBank - 1) * depthStepX) * 0.5;
           const midOffY = ((perBank - 1) * depthStepY) * 0.5;
           const frontCx = centerX - midOffX * 0.6;
@@ -6404,6 +6503,7 @@
 
         drawMountedAccessories(ctx, w, h, exCol);
         ctx.restore();
+        drawSecondaryViewPip(ctx, w, h, e);
         drawExplosionFX(ctx, w, h);
         drawInstallFX(ctx, w, h);
       }
