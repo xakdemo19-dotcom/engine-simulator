@@ -1,6 +1,7 @@
 # Engine Simulator (v6.4)
 
-**[▶ Открыть игру (GitHub Pages)](https://xakdemo19-dotcom.github.io/engine-simulator/)**
+**[▶ Открыть игру (GitHub Pages)](https://xakdemo19-dotcom.github.io/engine-simulator/)**  
+**[🧪 Открыть BETA-версию (Parametric Cutaway — 20 моделей)](https://xakdemo19-dotcom.github.io/engine-simulator/beta.html)** · [`beta.html`](beta.html) *(альтер-билд с новой инженерной системой координат, всеми 20 двигателями, динамическим маслом и эффектами впрыска/сгорания)*
 
 Мобильная веб-игра (PWA) — интерактивный 2D-симулятор двигателей внутреннего сгорания с многоголосым Web Audio звуком, тюнингом, сборкой и реальными визуальными изменениями деталей.
 

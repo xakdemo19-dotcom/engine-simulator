@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Engine Simulator — BETA Parametric Cutaway (20 models)</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --panel: rgba(14, 18, 26, 0.84);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e6ebf2;
+      --muted: #8b95a5;
+      --accent: #ff9a4d;
+      --power: #ff8a3d;
+      --exhaust: #b9a999;
+      --intake: #5fb0ff;
+      --comp: #c59bff;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at 50% 35%, #121722 0%, #07090d 72%);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      width: 100vw;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: rgba(8, 10, 15, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .badge-beta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 154, 77, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(255, 154, 77, 0.45);
+    }
+    .brand h1 {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand .meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .btn.active {
+      background: rgba(255, 154, 77, 0.18);
+      border-color: rgba(255, 154, 77, 0.6);
+      color: #ffd9b8;
+    }
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 190px; }
+    }
+    .viewport {
+      position: relative;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, #111621 0%, #090c12 100%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .viewport canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vp-label {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(220, 228, 240, 0.68);
+      background: rgba(8, 10, 15, 0.72);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+    .rpm-chip {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(8, 10, 15, 0.78);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .rpm-chip span {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    footer {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .engine-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .eng-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      padding: 5px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .eng-pill:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+    .eng-pill.active {
+      color: #0b0e13;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 140px;
+      cursor: pointer;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .firing-order {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #b7c2d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="badge-beta">BETA</span>
+        <h1>Engine Simulator — Parametric Cutaway</h1>
+        <span class="meta" id="specMeta">I4 · 4 цил · 1-3-4-2</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn active" id="btnLabels" title="Подписи деталей">Номера</button>
+        <button class="btn active" id="btnIgnition" title="Зажигание">Зажиг.</button>
+        <button class="btn" id="btnSound" title="Звук двигателя">Звук</button>
+        <a class="btn" href="index.html">← Основная версия</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="viewport" id="sideWrap">
+        <canvas id="sideStatic"></canvas>
+        <canvas id="sideDyn"></canvas>
+        <div class="vp-label" id="sideLabel">Продольный разрез · вид сбоку</div>
+        <div class="rpm-chip"><span id="rpmVal" style="font-size:18px;font-weight:700;color:#fff;margin:0;">850</span><span>об/мин</span></div>
+      </div>
+      <div class="viewport" id="frontWrap">
+        <canvas id="frontCanvas"></canvas>
+        <div class="vp-label" id="frontLabel">Поперечный разрез · вид спереди</div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="engine-strip" id="engineStrip"></div>
+      <div class="controls-row">
+        <div class="ctrl-group">
+          <span>ГАЗ</span>
+          <input type="range" id="throttle" min="0" max="100" value="0" />
+          <span id="throttleVal" style="min-width:30px;color:#fff;">0%</span>
+        </div>
+        <div class="ctrl-group">
+          <span>СКОРОСТЬ</span>
+          <button class="btn active" data-speed="1">1×</button>
+          <button class="btn" data-speed="0.2">0.2×</button>
+          <button class="btn" data-speed="0.05">0.05×</button>
+          <button class="btn" data-speed="0">Стоп</button>
+          <button class="btn" id="btnStep">+1°</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--intake)"></i>ВПУСК</span>
+          <span><i class="dot" style="background:var(--comp)"></i>СЖАТИЕ</span>
+          <span><i class="dot" style="background:var(--power)"></i>РАБ. ХОД</span>
+          <span><i class="dot" style="background:var(--exhaust)"></i>ВЫПУСК</span>
+        </div>
+        <div class="firing-order" id="firingInfo">Порядок: 1-3-4-2</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ───────────────────────── базовые константы (мм, рад) ─────────────────────────
+    const DEG = Math.PI / 180;
+    const TAU = Math.PI * 2;
+    const mod = (a, n) => ((a % n) + n) % n;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    // Точные пропорции референса inline-four-engine/src/engine/geometry.ts
+    const E = {
+      bore: 81,
+      stroke: 86.4,
+      r: 43.2,
+      rod: 144,
+      spacing: 88,
+      compH: 32.8,
+      deck: 220,
+      gasket: 1.5,
+      roofY: 231.5,
+      chamberH: 10,
+      mainR: 27,
+      pinR: 23.9,
+      hubR: 36,
+      pinLobeR: 32,
+      cwR: 68,
+      cwHalf: 60 * DEG,
+      valveLen: 91,
+      camY: 343.5,
+      inR: 20,
+      exR: 16.5,
+    };
+
+    const CAM = (() => {
+      const rb = 18;
+      const lift = 10;
+      const duration = 245;
+      const c = Math.cos((duration / 4) * DEG);
+      const k = (c * lift) / (1 - c);
+      const rn = rb - k;
+      const d = lift + k;
+      return { rb, lift, duration, rn, d, exCenter: 252.5, inCenter: 467.5 };
+    })();
+
+    const HEAD_BOTTOM = E.deck + E.gasket;
+    const HEAD_TOP = 327;
+    const SPRING_SEAT = 278;
+
+    const STROKES_SHORT = ["РАБ. ХОД", "ВЫПУСК", "ВПУСК", "СЖАТИЕ"];
+    const STROKE_COLORS = ["#ff8a3d", "#b9a999", "#5fb0ff", "#c59bff"];
+    const strokeIndex = (phaseDeg) => Math.min(3, Math.floor(mod(phaseDeg, 720) / 180));
+
+    // Палитры референса
+    const STEEL = ["#3b424b", "#e6ebf0", "#9aa4af", "#2a3037"];
+    const WEB = ["#30363e", "#b4bdc7", "#77818d", "#22272d"];
+    const CW = ["#262b32", "#8791a0", "#566070", "#1a1e23"];
+    const ROD = ["#4a4030", "#ecdcb8", "#b09c74", "#3a3224"];
+    const DARK = ["#1c2026", "#68717c", "#3c434c", "#14171b"];
+    const CAMP = ["#3a4047", "#dfe5ea", "#8f99a4", "#2a2f35"];
+    const VEX = ["#3a2f28", "#d0b9a5", "#8a7566", "#2a221d"];
+    const RUBBER = ["#0c0d0f", "#2b2e33", "#17191c", "#08090a"];
+
+    const C = {
+      cavity: "#0b0e13",
+      bore: "#11151b",
+      blockBase: "#56606c",
+      blockLine: "#3b434d",
+      headBase: "#8a94a0",
+      headLine: "#66707c",
+      capBase: "#4a535e",
+      capLine: "#2f363f",
+      shell: "#3a424c",
+      outline: "#1b2026",
+      bronze: "#c2933f",
+      coolant: "#17717d",
+      gasket: "#b5652a",
+      pistonFar: "#454d57",
+      pistonCut: "#d2d8de",
+      pistonEdge: "#7b848e",
+    };
+
+    // ───────────────────────── все 20 моделей двигателей ─────────────────────────
+    // crankDeg: угол каждой шатунной шейки относительно ВМТ (рад вычисляется)
+    // fireOrder: 1-based порядок работы цилиндров
+    // bankAngles: углы осей цилиндров от вертикали для вида спереди (°)
+    const ENGINE_SPECS = [
+      { id: "I1",  scheme: "I",  cyl: 1,  vAngle: 0,   fireOrder: [1], crankDeg: [0], bankAngles: [0], fireOffsets: [0] },
+      { id: "I2",  scheme: "I",  cyl: 2,  vAngle: 0,   fireOrder: [1,2], crankDeg: [0,0], bankAngles: [0], fireOffsets: [0,360] },
+      { id: "B2",  scheme: "B",  cyl: 2,  vAngle: 180, fireOrder: [1,2], crankDeg: [0,180], bankAngles: [-90,90], fireOffsets: [0,360] },
+      { id: "V2",  scheme: "V",  cyl: 2,  vAngle: 45,  fireOrder: [1,2], crankDeg: [0,0], bankAngles: [-22.5,22.5], fireOffsets: [0,405] },
+      { id: "I3",  scheme: "I",  cyl: 3,  vAngle: 0,   fireOrder: [1,2,3], crankDeg: [0,240,120], bankAngles: [0], fireOffsets: [0,240,480] },
+      { id: "I4",  scheme: "I",  cyl: 4,  vAngle: 0,   fireOrder: [1,3,4,2], crankDeg: [0,180,180,0], bankAngles: [0], fireOffsets: [0,540,180,360] },
+      { id: "B4",  scheme: "B",  cyl: 4,  vAngle: 180, fireOrder: [1,3,2,4], crankDeg: [0,180,180,0], bankAngles: [-90,90], fireOffsets: [0,360,180,540] },
+      { id: "V4",  scheme: "V",  cyl: 4,  vAngle: 90,  fireOrder: [1,3,2,4], crankDeg: [0,180,180,0], bankAngles: [-45,45], fireOffsets: [0,360,180,540] },
+      { id: "I5",  scheme: "I",  cyl: 5,  vAngle: 0,   fireOrder: [1,2,4,5,3], crankDeg: [0,144,288,72,216], bankAngles: [0], fireOffsets: [0,144,576,288,432] },
+      { id: "VR5", scheme: "VR", cyl: 5,  vAngle: 15,  fireOrder: [1,2,4,5,3], crankDeg: [0,144,288,72,216], bankAngles: [-7.5,7.5], fireOffsets: [0,144,576,288,432] },
+      { id: "I6",  scheme: "I",  cyl: 6,  vAngle: 0,   fireOrder: [1,5,3,6,2,4], crankDeg: [0,240,120,120,240,0], bankAngles: [0], fireOffsets: [0,480,240,600,120,360] },
+      { id: "VR6", scheme: "VR", cyl: 6,  vAngle: 15,  fireOrder: [1,5,3,6,2,4], crankDeg: [0,240,120,120,240,0], bankAngles: [-7.5,7.5], fireOffsets: [0,480,240,600,120,360] },
+      { id: "B6",  scheme: "B",  cyl: 6,  vAngle: 180, fireOrder: [1,6,2,4,3,5], crankDeg: [0,240,120,120,240,0], bankAngles: [-90,90], fireOffsets: [0,240,480,360,600,120] },
+      { id: "V6",  scheme: "V",  cyl: 6,  vAngle: 60,  fireOrder: [1,2,3,4,5,6], crankDeg: [0,120,240,0,120,240], bankAngles: [-30,30], fireOffsets: [0,120,240,360,480,600] },
+      { id: "V8",  scheme: "V",  cyl: 8,  vAngle: 90,  fireOrder: [1,8,4,3,6,5,7,2], crankDeg: [0,90,270,180,0,90,270,180], bankAngles: [-45,45], fireOffsets: [0,630,270,180,450,360,540,90] },
+      { id: "W8",  scheme: "W",  cyl: 8,  vAngle: 72,  fireOrder: [1,8,3,6,2,7,4,5], crankDeg: [0,90,270,180,0,90,270,180], bankAngles: [-36,-21,21,36], fireOffsets: [0,360,180,540,630,270,450,90] },
+      { id: "V10", scheme: "V",  cyl: 10, vAngle: 72,  fireOrder: [1,6,5,10,2,7,3,8,4,9], crankDeg: [0,144,288,72,216,0,144,288,72,216], bankAngles: [-36,36], fireOffsets: [0,288,432,576,144,72,360,504,648,216] },
+      { id: "V12", scheme: "V",  cyl: 12, vAngle: 65,  fireOrder: [1,7,5,11,3,9,6,12,2,8,4,10], crankDeg: [0,240,120,120,240,0,0,240,120,120,240,0], bankAngles: [-32.5,32.5], fireOffsets: [0,480,240,600,120,360,60,540,300,660,180,420] },
+      { id: "W12", scheme: "W",  cyl: 12, vAngle: 72,  fireOrder: [1,12,5,8,3,10,6,7,2,11,4,9], crankDeg: [0,240,120,120,240,0,0,240,120,120,240,0], bankAngles: [-36,-21,21,36], fireOffsets: [0,480,240,600,120,360,60,540,300,660,180,420] },
+      { id: "W16", scheme: "W",  cyl: 16, vAngle: 90,  fireOrder: [1,14,9,4,7,12,15,6,13,8,3,16,11,2,5,10], crankDeg: [0,90,270,180,0,90,270,180,0,90,270,180,0,90,270,180], bankAngles: [-45,-30,30,45], fireOffsets: [0,585,360,135,495,270,45,405,180,630,90,540,315,225,675,450] },
+    ];
+
+    let curSpec = ENGINE_SPECS.find((e) => e.id === "I4");
+    let showLabels = true;
+    let speedMult = 1;
+
+    // ───────────────────────── параметрическая геометрия ─────────────────────────
+    // В продольном разрезе отображаем все цилиндры одного ряда (для V/W/B это число шеек в ряду)
+    const sideCylCount = (spec) => {
+      if (spec.scheme === "I") return spec.cyl;
+      if (spec.scheme === "VR") return spec.cyl;
+      if (spec.scheme === "W") return Math.ceil(spec.cyl / 4);
+      return Math.ceil(spec.cyl / 2);
+    };
+
+    const cylX = (i) => 44 + E.spacing * i;
+    const mainX = (i) => E.spacing * i;
+    const plugX = (i) => cylX(i) - (i % 2 === 0 ? 3.5 : -3.5);
+    const valvesOf = (i) => {
+      const xc = cylX(i);
+      const sgn = i % 2 === 0 ? 1 : -1;
+      return [
+        { x: xc - sgn * 22, r: E.exR, kind: "ex" },
+        { x: xc + sgn * 18.5, r: E.inR, kind: "in" },
+      ];
+    };
+
+    const pinPhase = (i, spec = curSpec) => ((spec.crankDeg[i % spec.crankDeg.length] || 0) * DEG);
+    const pinY = (theta, i) => E.r * Math.cos(theta + pinPhase(i));
+    const pinZ = (theta, i) => E.r * Math.sin(theta + pinPhase(i));
+    function wristY(theta, i) {
+      const a = theta + pinPhase(i);
+      const s = E.r * Math.sin(a);
+      return E.r * Math.cos(a) + Math.sqrt(E.rod * E.rod - s * s);
+    }
+    const cyclePhase = (thetaDeg, i) => mod(thetaDeg - (curSpec.fireOffsets[i % curSpec.fireOffsets.length] || 0), 720);
+
+    function camAlpha(phaseDeg, kind) {
+      const center = kind === "ex" ? CAM.exCenter : CAM.inCenter;
+      const d = mod(phaseDeg - center + 360, 720) - 360;
+      return (d / 2) * DEG;
+    }
+    const camLift = (phaseDeg, kind) => Math.max(0, CAM.d * Math.cos(camAlpha(phaseDeg, kind)) + CAM.rn - CAM.rb);
+    function lobeExtents(phaseDeg, kind) {
+      const a = camAlpha(phaseDeg, kind);
+      const c = Math.cos(a);
+      return {
+        down: Math.max(CAM.rb, CAM.d * c + CAM.rn),
+        up: Math.max(CAM.rb, -CAM.d * c + CAM.rn),
+        noseY: -(CAM.d + CAM.rn) * c,
+        noseNear: Math.sin(a) < 0,
+      };
+    }
+
+    function maxCos(lo, hi) {
+      const k = Math.ceil(lo / TAU);
+      if (k * TAU <= hi) return 1;
+      return Math.max(Math.cos(lo), Math.cos(hi));
+    }
+    function minCos(lo, hi) {
+      const k = Math.ceil((lo - Math.PI) / TAU);
+      if (Math.PI + k * TAU <= hi) return -1;
+      return Math.min(Math.cos(lo), Math.cos(hi));
+    }
+    function webExtents(a) {
+      const py = E.r * Math.cos(a);
+      const lo = a + Math.PI - E.cwHalf;
+      const hi = a + Math.PI + E.cwHalf;
+      return {
+        armTop: Math.max(E.hubR, py + E.pinLobeR),
+        armBot: Math.min(-E.hubR, py - E.pinLobeR),
+        cwTop: Math.max(0, E.cwR * maxCos(lo, hi)),
+        cwBot: Math.min(0, E.cwR * minCos(lo, hi)),
+      };
+    }
+
+    // ───────────────────────── примитивы отрисовки ─────────────────────────
+    function grad(ctx, x0, y0, x1, y1, p) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, p[0]);
+      g.addColorStop(0.28, p[1]);
+      g.addColorStop(0.62, p[2]);
+      g.addColorStop(1, p[3]);
+      return g;
+    }
+    function cylH(ctx, x0, x1, yc, R, p) {
+      ctx.fillStyle = grad(ctx, 0, yc + R, 0, yc - R, p);
+      ctx.fillRect(x0, yc - R, x1 - x0, 2 * R);
+    }
+    function slab(ctx, x0, x1, yLo, yHi, p, rad = 0) {
+      ctx.fillStyle = grad(ctx, 0, yHi, 0, yLo, p);
+      ctx.beginPath();
+      ctx.roundRect(x0, yLo, x1 - x0, yHi - yLo, Math.min(rad, (yHi - yLo) / 2, (x1 - x0) / 2));
+      ctx.fill();
+    }
+    function colV(ctx, x0, x1, yLo, yHi, p, rad = 0) {
+      ctx.fillStyle = grad(ctx, x0, 0, x1, 0, p);
+      ctx.beginPath();
+      ctx.roundRect(x0, yLo, x1 - x0, yHi - yLo, rad);
+      ctx.fill();
+    }
+    function hatch(ctx, path, box, base, line, dir, outline = true, gap = 3.4) {
+      const [x0, y0, x1, y1] = box;
+      const h = y1 - y0;
+      ctx.fillStyle = base;
+      ctx.fill(path);
+      ctx.save();
+      ctx.clip(path);
+      ctx.beginPath();
+      for (let c = x0 - h; c < x1 + h; c += gap) {
+        ctx.moveTo(c, y0);
+        ctx.lineTo(c + dir * h, y1);
+      }
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+      ctx.restore();
+      if (outline) {
+        ctx.strokeStyle = C.outline;
+        ctx.lineWidth = 0.7;
+        ctx.stroke(path);
+      }
+    }
+    function rectPath(x0, y0, x1, y1) {
+      const p = new Path2D();
+      p.rect(x0, y0, x1 - x0, y1 - y0);
+      return p;
+    }
+    function fillRect(ctx, color, x0, y0, x1, y1, r = 0) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x0, y0, x1 - x0, y1 - y0, r);
+      ctx.fill();
+    }
+    function chamberPath(xc, yBottom) {
+      const p = new Path2D();
+      const top = E.roofY;
+      p.moveTo(xc - 39, yBottom);
+      p.lineTo(xc - 39, top - 4);
+      p.quadraticCurveTo(xc - 39, top, xc - 35, top);
+      p.lineTo(xc + 35, top);
+      p.quadraticCurveTo(xc + 39, top, xc + 39, top - 4);
+      p.lineTo(xc + 39, yBottom);
+      p.closePath();
+      return p;
+    }
+
+    // ───────────────────────── симуляция двигателя ─────────────────────────
+    const IDLE = 850;
+    const REDLINE = 6800;
+    const J = 0.16;
+    const sim = {
+      theta: 0,
+      omega: (IDLE * Math.PI) / 30,
+      throttle: 0,
+      ignition: true,
+      cut: false,
+      starter: false,
+      load: 0.18,
+      firing: true,
+    };
+    const rpmOf = () => (sim.omega * 30) / Math.PI;
+
+    function stepSim(pedal, dt) {
+      sim.throttle += (pedal - sim.throttle) * Math.min(1, dt / 0.05);
+      const rpm = rpmOf();
+      const k = rpm / 1000;
+      if (rpm > REDLINE) sim.cut = true;
+      else if (rpm < REDLINE - 150) sim.cut = false;
+      if (sim.ignition && rpm < 250) sim.starter = true;
+      if (!sim.ignition || rpm > 450) sim.starter = false;
+
+      const idleValve = clamp(0.0175 + 0.00006 * (IDLE - rpm), 0, 0.06);
+      const area = sim.throttle * sim.throttle + idleValve;
+      sim.load = Math.min(1, (area * 9) / Math.max(k, 0.25));
+
+      const tFull = Math.max(60, 165 * (1 - ((rpm - 3800) / 5200) ** 2));
+      const tFric = sim.omega > 0.01 ? 14 + 3.5 * k : 0;
+      const tPump = sim.omega > 0.01 ? (1 - sim.load) * (4 + 5 * k) : 0;
+      sim.firing = sim.ignition && !sim.cut && rpm > 120;
+      let torque = sim.firing ? sim.load * (tFull + tFric) : 0;
+      torque -= tFric + tPump;
+      if (sim.starter) torque += 75 * (1 - rpm / 700);
+      sim.omega = Math.max(0, sim.omega + (torque / J) * dt);
+    }
+
+    // ───────────────────────── частицы масла и газов ─────────────────────────
+    const oilDrops = [];
+    const gasParts = [];
+    function spawnOilDrops(xEnd, rpm, theta) {
+      const rate = clamp((rpm - 600) / 4500, 0, 1);
+      if (Math.random() < 0.18 + rate * 0.65 && oilDrops.length < 90) {
+        const x = 10 + Math.random() * (xEnd - 30);
+        const side = Math.sin(theta * 1.7 + x) >= 0 ? 1 : -1;
+        oilDrops.push({
+          x,
+          y: -115 + Math.random() * 18,
+          vx: side * (18 + Math.random() * 48) * (0.4 + rate),
+          vy: (35 + Math.random() * 110) * (0.35 + rate),
+          r: 0.9 + Math.random() * 1.9,
+          life: 1,
+        });
+      }
+    }
+    function updateParticles(dt) {
+      for (let i = oilDrops.length - 1; i >= 0; i--) {
+        const p = oilDrops[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy -= 260 * dt;
+        p.life -= dt * 1.1;
+        if (p.y < -156 || p.life <= 0) oilDrops.splice(i, 1);
+      }
+      for (let i = gasParts.length - 1; i >= 0; i--) {
+        const p = gasParts[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * p.decay;
+        if (p.life <= 0) gasParts.splice(i, 1);
+      }
+    }
+
+    // ───────────────────────── вид сбоку (продольный разрез) ─────────────────────────
+    const sideStatic = document.getElementById("sideStatic");
+    const sideDyn = document.getElementById("sideDyn");
+    const frontCanvas = document.getElementById("frontCanvas");
+    let sideView = { w: 1, h: 1, dpr: 1, s: 1, ox: 0, oy: 0, xEnd: 369 };
+
+    function computeSideWorld(spec) {
+      const n = sideCylCount(spec);
+      const xEnd = 17 + E.spacing * n; // для n=4: 369 (как в референсе!)
+      return { x0: -102, x1: xEnd + 52, y0: -174, y1: 426, xEnd, n };
+    }
+
+    function makeSideView(w, h, dpr) {
+      const W = computeSideWorld(curSpec);
+      const worldW = W.x1 - W.x0;
+      const worldH = W.y1 - W.y0;
+      const s = Math.min(w / worldW, h / worldH);
+      const ox = (w - worldW * s) / 2 - W.x0 * s;
+      const oy = h - (h - worldH * s) / 2 + W.y0 * s;
+      return { w, h, dpr, s, ox, oy, xEnd: W.xEnd, n: W.n };
+    }
+
+    function applyWorld(ctx, v) {
+      ctx.setTransform(v.s * v.dpr, 0, 0, -v.s * v.dpr, v.ox * v.dpr, v.oy * v.dpr);
+    }
+
+    function buildPanPath(xEnd) {
+      const pan = new Path2D();
+      const deepStart = Math.max(40, xEnd * 0.3);
+      const deepRamp = Math.min(xEnd - 40, deepStart + 50);
+      pan.moveTo(-17, 2);
+      pan.lineTo(-17, -92);
+      pan.quadraticCurveTo(-17, -100, -9, -100);
+      pan.lineTo(deepStart, -100);
+      pan.lineTo(deepRamp, -152);
+      pan.quadraticCurveTo(deepRamp + 6, -158, deepRamp + 14, -158);
+      pan.lineTo(xEnd - 10, -158);
+      pan.quadraticCurveTo(xEnd, -158, xEnd, -148);
+      pan.lineTo(xEnd, 2);
+      pan.closePath();
+      return pan;
+    }
+
+    function drawSideStatic(ctx, v) {
+      const n = v.n;
+      const xEnd = v.xEnd;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, v.w * v.dpr, v.h * v.dpr);
+      applyWorld(ctx, v);
+      ctx.lineJoin = "round";
+
+      // Поддон (каркас — масло рисуется динамически)
+      const pan = buildPanPath(xEnd);
+      ctx.fillStyle = C.cavity;
+      ctx.fill(pan);
+      ctx.strokeStyle = C.shell;
+      ctx.lineWidth = 3.2;
+      ctx.stroke(pan);
+      ctx.strokeStyle = "#5a6470";
+      ctx.lineWidth = 0.5;
+      ctx.stroke(pan);
+
+      // Маслоприёмник и сливная пробка
+      const pickX = Math.max(120, xEnd * 0.7);
+      colV(ctx, pickX - 4, pickX + 4, -146, -58, DARK, 2);
+      slab(ctx, pickX - 29, pickX + 29, -152, -145, DARK, 2);
+      slab(ctx, xEnd - 47, xEnd - 29, -166, -159, STEEL, 1.5);
+
+      // Клапанная крышка
+      fillRect(ctx, C.shell, -17, 318, xEnd, 384, 10);
+      fillRect(ctx, "#0f1318", -14, 318, xEnd - 3, 381, 8);
+      const capX = (xEnd - 17) / 2;
+      slab(ctx, capX - 14, capX + 14, 383, 390, DARK, 2);
+      slab(ctx, capX - 9, capX + 9, 389, 395, DARK, 2);
+
+      // Блок цилиндров
+      hatch(ctx, rectPath(-17, 0, xEnd, E.deck), [-17, 0, xEnd, E.deck], C.blockBase, C.blockLine, 1);
+
+      // Крышки коренных подшипников
+      for (let i = 0; i <= n; i++) {
+        const x = mainX(i);
+        hatch(ctx, rectPath(x - 11, -55, x + 11, 0), [x - 11, -55, x + 11, 0], C.capBase, C.capLine, -1);
+      }
+      hatch(ctx, rectPath(-29, -40, -17, 40), [-29, -40, -17, 40], C.capBase, C.capLine, -1);
+      hatch(ctx, rectPath(xEnd, -52, xEnd + 10, 52), [xEnd, -52, xEnd + 10, 52], C.capBase, C.capLine, -1);
+
+      // Полости блока: цилиндры и картер
+      for (let i = 0; i < n; i++) {
+        const xc = cylX(i);
+        const xm = mainX(i);
+        ctx.fillStyle = C.cavity;
+        ctx.beginPath();
+        ctx.moveTo(xm + 11, -1);
+        ctx.lineTo(xm + 11, 80);
+        ctx.lineTo(xc - 40.5, 88);
+        ctx.lineTo(xc + 40.5, 88);
+        ctx.lineTo(xm + 77, 80);
+        ctx.lineTo(xm + 77, -1);
+        ctx.closePath();
+        ctx.fill();
+        const bore = ctx.createLinearGradient(xc - 40.5, 0, xc + 40.5, 0);
+        bore.addColorStop(0, "#1c222a");
+        bore.addColorStop(0.5, C.bore);
+        bore.addColorStop(1, "#1c222a");
+        ctx.fillStyle = bore;
+        ctx.fillRect(xc - 40.5, 87.5, 81, E.deck - 87.5);
+        ctx.strokeStyle = "#aab4bf";
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(xc - 40.5, 88);
+        ctx.lineTo(xc - 40.5, E.deck);
+        ctx.moveTo(xc + 40.5, 88);
+        ctx.lineTo(xc + 40.5, E.deck);
+        ctx.stroke();
+      }
+      // Постели коренных шеек с бронзовыми вкладышами
+      for (let i = 0; i <= n; i++) {
+        const x = mainX(i);
+        fillRect(ctx, C.cavity, x - 11, -29, x + 11, 29);
+        fillRect(ctx, C.bronze, x - 11, 27, x + 11, 29);
+        fillRect(ctx, C.bronze, x - 11, -29, x + 11, -27);
+        ctx.strokeStyle = C.outline;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x - 11, 0);
+        ctx.lineTo(x + 11, 0);
+        ctx.stroke();
+      }
+      // Рубашка охлаждения блока
+      fillRect(ctx, C.coolant, -10.5, 122, -2.5, 212, 3.5);
+      fillRect(ctx, C.coolant, xEnd - 14.5, 122, xEnd - 6.5, 212, 3.5);
+
+      // Прокладка ГБЦ
+      fillRect(ctx, C.gasket, -17, E.deck, xEnd, HEAD_BOTTOM);
+      for (let i = 0; i < n; i++) fillRect(ctx, C.bore, cylX(i) - 39.5, E.deck - 0.2, cylX(i) + 39.5, HEAD_BOTTOM + 0.2);
+
+      // Головка блока и опоры распредвала
+      const head = new Path2D();
+      head.rect(-17, HEAD_BOTTOM, xEnd + 17, HEAD_TOP - HEAD_BOTTOM);
+      for (let i = 0; i <= n; i++) head.rect(mainX(i) - 13, HEAD_TOP - 1, 26, E.camY - HEAD_TOP + 1);
+      hatch(ctx, head, [-17, HEAD_BOTTOM, xEnd, E.camY], C.headBase, C.headLine, -1, false);
+      ctx.strokeStyle = C.outline;
+      ctx.lineWidth = 0.7;
+      ctx.strokeRect(-17, HEAD_BOTTOM, xEnd + 17, HEAD_TOP - HEAD_BOTTOM);
+      for (let i = 0; i <= n; i++) {
+        const x = mainX(i);
+        hatch(ctx, rectPath(x - 13, E.camY, x + 13, E.camY + 23), [x - 13, E.camY, x + 13, E.camY + 23], C.capBase, C.capLine, 1);
+      }
+
+      // Свечи и полости головки
+      for (let i = 0; i < n; i++) {
+        const xc = cylX(i);
+        const xs = plugX(i);
+        fillRect(ctx, "#ece7dc", xs - 4.5, 264, xs + 4.5, 318, 2);
+        colV(ctx, xs - 7.5, xs + 7.5, 250, 266, STEEL, 1);
+        colV(ctx, xs - 5, xs + 5, 230, 250, STEEL);
+        ctx.fillStyle = C.bore;
+        ctx.fill(chamberPath(xc, HEAD_BOTTOM - 0.2));
+        for (const vl of valvesOf(i)) {
+          const { x, r } = vl;
+          ctx.fillStyle = "#0d1014";
+          ctx.beginPath();
+          ctx.moveTo(x - r + 0.4, E.roofY - 0.2);
+          ctx.lineTo(x - r + 4, E.roofY + 5);
+          ctx.lineTo(x + r - 4, E.roofY + 5);
+          ctx.lineTo(x + r - 0.4, E.roofY - 0.2);
+          ctx.closePath();
+          ctx.fill();
+          fillRect(ctx, "#0d1014", x - r + 4, E.roofY + 4, x + r - 4, 262, 6);
+          ctx.strokeStyle = "#d9c9a0";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(x - r + 0.4, E.roofY);
+          ctx.lineTo(x - r + 3.6, E.roofY + 4.4);
+          ctx.moveTo(x + r - 0.4, E.roofY);
+          ctx.lineTo(x + r - 3.6, E.roofY + 4.4);
+          ctx.stroke();
+          fillRect(ctx, "#0f1318", x - 17.5, SPRING_SEAT - 2, x + 17.5, HEAD_TOP + 0.5);
+          fillRect(ctx, "#0d1014", x - 4.3, 260, x + 4.3, SPRING_SEAT);
+          fillRect(ctx, C.bronze, x - 7, 256, x - 4.3, 292);
+          fillRect(ctx, C.bronze, x + 4.3, 256, x + 7, 292);
+        }
+        fillRect(ctx, "#cfd5db", xs - 0.9, 226.5, xs + 0.9, 231);
+        ctx.strokeStyle = "#cfd5db";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(xs + 4, 231);
+        ctx.lineTo(xs + 4, 225);
+        ctx.lineTo(xs - 0.5, 225);
+        ctx.stroke();
+      }
+      // Рубашка охлаждения головки
+      for (let i = 0; i <= n; i++) {
+        const x = i === 0 ? -8 : i === n ? xEnd - 9 : mainX(i);
+        fillRect(ctx, C.coolant, x - 4.5, 238, x + 4.5, 270, 4);
+      }
+    }
+
+    function gasStyle(ctx, phase, xc) {
+      const st = strokeIndex(phase);
+      const k = (phase % 180) / 180;
+      if (st === 0) {
+        if (!sim.firing) return `rgba(120,170,230,${0.34 * (1 - k) + 0.06})`;
+        const p = 0.48 + 0.52 * sim.load;
+        const g = ctx.createRadialGradient(xc, 228, 2, xc, 215, 32 + 120 * k);
+        g.addColorStop(0, `rgba(255,250,210,${(0.98 - 0.65 * k) * p})`);
+        g.addColorStop(0.4, `rgba(255,168,46,${(0.92 - 0.55 * k) * p})`);
+        g.addColorStop(1, `rgba(214,62,24,${(0.8 - 0.5 * k) * p})`);
+        return g;
+      }
+      if (st === 1) return sim.firing ? `rgba(168,136,112,${0.38 - 0.2 * k})` : "rgba(120,170,230,0.08)";
+      if (st === 2) return `rgba(80,165,255,${0.09 + 0.24 * k})`;
+      const q = k * k;
+      return `rgba(${80 + 130 * q},${165 - 10 * q},255,${0.3 + 0.44 * q})`;
+    }
+
+    function drawSpring(ctx, x, yLo, yHi) {
+      const coils = 5.5;
+      const A = 12;
+      const n = 90;
+      for (const front of [false, true]) {
+        ctx.beginPath();
+        let pen = false;
+        for (let j = 0; j <= n; j++) {
+          const t = j / n;
+          const ang = TAU * coils * t;
+          const isFront = Math.sin(ang + 0.03) > 0;
+          const px = x + A * Math.cos(ang);
+          const py = yLo + (yHi - yLo) * t;
+          if (isFront === front) {
+            if (pen) ctx.lineTo(px, py);
+            else ctx.moveTo(px, py);
+            pen = true;
+          } else pen = false;
+        }
+        ctx.lineCap = "round";
+        ctx.strokeStyle = front ? "#c3ccd6" : "#4b545e";
+        ctx.lineWidth = front ? 2.6 : 2.1;
+        ctx.stroke();
+      }
+      ctx.lineCap = "butt";
+    }
+
+    function drawValve(ctx, x, r, kind, lift) {
+      const y0 = E.roofY - lift;
+      const tip = y0 + E.valveLen;
+      if (lift > 0.15) {
+        const a = 0.14 + 0.52 * (lift / CAM.lift);
+        fillRect(ctx, kind === "in" ? `rgba(80,165,255,${a})` : `rgba(235,142,78,${a})`, x - r + 4, E.roofY + 4, x + r - 4, 262, 6);
+      }
+      drawSpring(ctx, x, SPRING_SEAT, tip - 9);
+      const pal = kind === "in" ? STEEL : VEX;
+      ctx.fillStyle = grad(ctx, x - r, 0, x + r, 0, pal);
+      ctx.beginPath();
+      ctx.moveTo(x - r, y0);
+      ctx.lineTo(x + r, y0);
+      ctx.lineTo(x + r, y0 + 1.4);
+      ctx.lineTo(x + r - 3.6, y0 + 5);
+      ctx.quadraticCurveTo(x + 4.6, y0 + 8.5, x + 4, y0 + 21);
+      ctx.lineTo(x - 4, y0 + 21);
+      ctx.quadraticCurveTo(x - 4.6, y0 + 8.5, x - r + 3.6, y0 + 5);
+      ctx.lineTo(x - r, y0 + 1.4);
+      ctx.closePath();
+      ctx.fill();
+      colV(ctx, x - 4, x + 4, y0 + 20, tip, pal);
+      slab(ctx, x - 12.5, x + 12.5, tip - 9.5, tip - 6, STEEL, 1);
+      slab(ctx, x - 6, x + 6, tip - 6, tip - 2.5, DARK, 1);
+      const top = tip + 3;
+      fillRect(ctx, "#aeb7c1", x - 17, top - 26, x - 14.6, top);
+      fillRect(ctx, "#aeb7c1", x + 14.6, top - 26, x + 17, top);
+      slab(ctx, x - 17, x + 17, top - 3.6, top, STEEL, 0.8);
+    }
+
+    function drawPiston(ctx, xc, P) {
+      fillRect(ctx, C.pistonFar, xc - 40.2, P - 30, xc + 40.2, P + E.compH, 2.5);
+      const inner = ctx.createLinearGradient(0, P + 25, 0, P - 30);
+      inner.addColorStop(0, "rgba(0,0,0,0.38)");
+      inner.addColorStop(1, "rgba(0,0,0,0.05)");
+      fillRect(ctx, inner, xc - 33, P - 30, xc + 33, P + 25);
+      ctx.fillStyle = C.pistonCut;
+      ctx.strokeStyle = C.pistonEdge;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(xc - 40.2, P + E.compH);
+      ctx.lineTo(xc + 40.2, P + E.compH);
+      ctx.lineTo(xc + 40.2, P + 6);
+      ctx.lineTo(xc + 36, P + 2);
+      ctx.lineTo(xc + 36, P - 12);
+      ctx.quadraticCurveTo(xc + 36, P - 16, xc + 32, P - 16);
+      ctx.lineTo(xc + 19, P - 16);
+      ctx.quadraticCurveTo(xc + 15, P - 16, xc + 15, P - 12);
+      ctx.lineTo(xc + 15, P + 21);
+      ctx.quadraticCurveTo(xc + 15, P + 24.8, xc + 11, P + 24.8);
+      ctx.lineTo(xc - 11, P + 24.8);
+      ctx.quadraticCurveTo(xc - 15, P + 24.8, xc - 15, P + 21);
+      ctx.lineTo(xc - 15, P - 12);
+      ctx.quadraticCurveTo(xc - 15, P - 16, xc - 19, P - 16);
+      ctx.lineTo(xc - 32, P - 16);
+      ctx.quadraticCurveTo(xc - 36, P - 16, xc - 36, P - 12);
+      ctx.lineTo(xc - 36, P + 2);
+      ctx.lineTo(xc - 40.2, P + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      for (const [y, h] of [[P + 27.4, 1.8], [P + 22.6, 1.8], [P + 16.4, 3.2]]) {
+        fillRect(ctx, "#1d2126", xc - 40.6, y, xc - 36.6, y + h);
+        fillRect(ctx, "#1d2126", xc + 36.6, y, xc + 40.6, y + h);
+      }
+      cylH(ctx, xc - 34, xc + 34, P, 10, STEEL);
+    }
+
+    function drawRod(ctx, xc, py, P) {
+      colV(ctx, xc - 8.5, xc + 8.5, py + 22, P - 10, ROD);
+      ctx.fillStyle = "rgba(40,32,20,0.35)";
+      ctx.fillRect(xc - 3, py + 30, 6, Math.max(0, P - 22 - (py + 30)));
+      colV(ctx, xc - 11, xc + 11, P - 15, P + 15, ROD, 5);
+      colV(ctx, xc - 12, xc + 12, py - 31, py + 31, ROD, 5);
+      ctx.strokeStyle = "rgba(30,24,14,0.8)";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(xc - 12, py);
+      ctx.lineTo(xc + 12, py);
+      ctx.stroke();
+      slab(ctx, xc - 4.5, xc + 4.5, py - 30, py - 22, STEEL, 1);
+    }
+
+    function teeth(ctx, x0, x1, yc, R, ang, n, color, lw) {
+      ctx.beginPath();
+      for (let k = 0; k < n; k++) {
+        const a = ang + (TAU * k) / n;
+        if (Math.sin(a) <= 0.02) continue;
+        const y = yc + R * Math.cos(a);
+        ctx.moveTo(x0, y);
+        ctx.lineTo(x1, y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+
+    function drawDynamicOil(ctx, v, theta, rpm) {
+      const xEnd = v.xEnd;
+      const pan = buildPanPath(xEnd);
+      const waveAmp = 1.6 + clamp(rpm / 1800, 0, 1) * 5.2;
+      const level = -123;
+      ctx.save();
+      ctx.clip(pan);
+      const oil = ctx.createLinearGradient(0, level + 4, 0, -158);
+      oil.addColorStop(0, "rgba(222,158,46,0.82)");
+      oil.addColorStop(1, "rgba(116,68,14,0.92)");
+      ctx.fillStyle = oil;
+      ctx.beginPath();
+      ctx.moveTo(-20, -162);
+      for (let x = -20; x <= xEnd + 8; x += 12) {
+        const y = level + Math.sin(x * 0.045 + theta * 2.2) * waveAmp + Math.cos(x * 0.09 - theta * 3.1) * (waveAmp * 0.45);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(xEnd + 8, -162);
+      ctx.closePath();
+      ctx.fill();
+      // Блик на поверхности масла
+      ctx.strokeStyle = "rgba(255,222,140,0.68)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let x = -20; x <= xEnd + 8; x += 12) {
+        const y = level + Math.sin(x * 0.045 + theta * 2.2) * waveAmp + Math.cos(x * 0.09 - theta * 3.1) * (waveAmp * 0.45);
+        if (x === -20) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // Летящие брызги масла от противовесов
+      for (const p of oilDrops) {
+        ctx.fillStyle = `rgba(235,175,65,${clamp(p.life * 0.85, 0, 1)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSideDynamic(ctx, v) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, v.w * v.dpr, v.h * v.dpr);
+      applyWorld(ctx, v);
+
+      const n = v.n;
+      const xEnd = v.xEnd;
+      const theta = sim.theta;
+      const thetaDeg = (theta / DEG) % 720;
+      const camAng = theta / 2;
+      const rpm = rpmOf();
+
+      // 1. Динамическое масло в поддоне
+      drawDynamicOil(ctx, v, theta, rpm);
+
+      // 2. Газы + эффекты впрыска / выпуска в цилиндрах
+      for (let i = 0; i < n; i++) {
+        const xc = cylX(i);
+        const phase = cyclePhase(thetaDeg, i);
+        const crown = wristY(theta, i) + E.compH;
+        const st = strokeIndex(phase);
+        ctx.fillStyle = gasStyle(ctx, phase, xc);
+        ctx.fillRect(xc - 40.5, crown, 81, E.deck - crown + 0.3);
+        ctx.fill(chamberPath(xc, E.deck));
+
+        // Эффект частиц впуска и выпуска
+        const vls = valvesOf(i);
+        if (st === 2 && Math.random() < 0.35 && gasParts.length < 140) {
+          const vl = vls[1];
+          gasParts.push({ x: vl.x + (Math.random() - 0.5) * 14, y: E.roofY - 4, vx: (xc - vl.x) * 1.4 + (Math.random() - 0.5) * 28, vy: -95 - Math.random() * 65, r: 1.8 + Math.random() * 1.6, color: "rgba(95,185,255,", life: 1, decay: 2.6 });
+        }
+        if (st === 1 && sim.firing && Math.random() < 0.32 && gasParts.length < 140) {
+          const vl = vls[0];
+          gasParts.push({ x: vl.x + (Math.random() - 0.5) * 12, y: crown + 20, vx: (vl.x - xc) * 0.9 + (Math.random() - 0.5) * 20, vy: 110 + Math.random() * 75, r: 2.1 + Math.random() * 2.0, color: "rgba(220,165,120,", life: 1, decay: 2.4 });
+        }
+      }
+      for (const p of gasParts) {
+        ctx.fillStyle = p.color + (p.life * 0.55).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, TAU);
+        ctx.fill();
+      }
+
+      // 3. Клапаны
+      for (let i = 0; i < n; i++) {
+        const phase = cyclePhase(thetaDeg, i);
+        for (const vl of valvesOf(i)) drawValve(ctx, vl.x, vl.r, vl.kind, camLift(phase, vl.kind));
+      }
+
+      // 4. Распредвал
+      cylH(ctx, -62, xEnd - 3, E.camY, 13, CAMP);
+      for (let i = 0; i <= n; i++) cylH(ctx, mainX(i) - 10, mainX(i) + 10, E.camY, 15, STEEL);
+      for (let i = 0; i < n; i++) {
+        const phase = cyclePhase(thetaDeg, i);
+        for (const vl of valvesOf(i)) {
+          const le = lobeExtents(phase, vl.kind);
+          slab(ctx, vl.x - 8, vl.x + 8, E.camY - le.down, E.camY + le.up, CAMP, 2.5);
+        }
+      }
+
+      // 5. Коленвал: коренные шейки
+      for (let i = 0; i <= n; i++) {
+        const x = mainX(i);
+        cylH(ctx, x - 12, x + 12, 0, E.mainR, STEEL);
+        const b = theta + i * 1.3;
+        if (Math.sin(b) > 0.05) {
+          ctx.fillStyle = "#14181d";
+          ctx.beginPath();
+          ctx.ellipse(x, E.mainR * Math.cos(b) * 0.97, 2.4, 2.4 * Math.sin(b), 0, 0, TAU);
+          ctx.fill();
+        }
+      }
+      // Шатунные шейки и щёки с противовесами
+      for (let i = 0; i < n; i++) {
+        const xm = mainX(i);
+        const a = theta + pinPhase(i);
+        const py = E.r * Math.cos(a);
+        cylH(ctx, xm + 30, xm + 58, py, E.pinR, STEEL);
+        const w = webExtents(a);
+        for (const [x0, x1] of [[xm + 12, xm + 31], [xm + 57, xm + 76]]) {
+          slab(ctx, x0, x1, w.cwBot, w.cwTop, CW, 4);
+          slab(ctx, x0 + 1.2, x1 - 1.2, w.armBot, w.armTop, WEB, 5);
+        }
+      }
+
+      // 6. Поршни и шатуны
+      for (let i = 0; i < n; i++) {
+        const xc = cylX(i);
+        const P = wristY(theta, i);
+        drawPiston(ctx, xc, P);
+        drawRod(ctx, xc, E.r * Math.cos(theta + pinPhase(i)), P);
+      }
+
+      // 7. Носок коленвала, шкивы и ремень ГРМ
+      cylH(ctx, -90, -12, 0, 15, STEEL);
+      slab(ctx, -56, -30, -31, 31, DARK, 1.5);
+      teeth(ctx, -56, -30, 0, 31, theta, 22, "rgba(190,200,210,0.5)", 0.7);
+      slab(ctx, -88, -62, -64, 64, DARK, 3);
+      cylH(ctx, -97, -88, 0, 11, STEEL);
+
+      slab(ctx, -56, -30, E.camY - 62, E.camY + 62, DARK, 1.5);
+      teeth(ctx, -56, -30, E.camY, 62, camAng, 44, "rgba(190,200,210,0.5)", 0.7);
+      cylH(ctx, -66, -56, E.camY, 9, STEEL);
+
+      const beltLo = -33.5;
+      const beltHi = E.camY + 64.5;
+      slab(ctx, -53.5, -32.5, beltLo, beltHi, RUBBER, 3);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-53.5, beltLo, 21, beltHi - beltLo, 3);
+      ctx.clip();
+      const pitch = 9.5;
+      const off = mod(theta * 31, pitch);
+      ctx.beginPath();
+      for (let y = beltHi + pitch - off; y > beltLo; y -= pitch) {
+        ctx.moveTo(-53.5, y);
+        ctx.lineTo(-32.5, y);
+      }
+      ctx.strokeStyle = "rgba(120,128,138,0.55)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+
+      // 8. Маховик
+      cylH(ctx, xEnd - 5, xEnd + 17, 0, 40, STEEL);
+      slab(ctx, xEnd + 17, xEnd + 41, -138, 138, DARK, 3);
+      slab(ctx, xEnd + 35, xEnd + 45, -112, 112, DARK, 2);
+      teeth(ctx, xEnd + 18, xEnd + 32, 0, 138, theta, 96, "rgba(200,208,216,0.42)", 0.6);
+
+      // 9. Ветвистая искра зажигания
+      for (let i = 0; i < n; i++) {
+        const phase = cyclePhase(thetaDeg, i);
+        if (!sim.firing || !(phase > 706 || phase < 8)) continue;
+        const xs = plugX(i);
+        const g = ctx.createRadialGradient(xs + 1, 226, 0, xs + 1, 226, 16);
+        g.addColorStop(0, "rgba(255,255,255,1)");
+        g.addColorStop(0.28, "rgba(170,215,255,0.92)");
+        g.addColorStop(1, "rgba(120,170,255,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(xs + 1, 226, 16, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = "#eef6ff";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(xs, 229);
+        ctx.lineTo(xs + 2.5, 227);
+        ctx.lineTo(xs - 1.5, 225);
+        ctx.lineTo(xs + 1, 223);
+        ctx.stroke();
+      }
+
+      // 10. Подписи тактов
+      ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+      const fs = Math.max(7.5, Math.min(13, 13 * v.s));
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < n; i++) {
+        const st = strokeIndex(cyclePhase(thetaDeg, i));
+        const px = v.ox + cylX(i) * v.s;
+        ctx.font = `700 ${fs}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
+        ctx.fillStyle = STROKE_COLORS[st];
+        ctx.fillText(STROKES_SHORT[st], px, v.oy - 399 * v.s);
+        ctx.font = `500 ${fs * 0.85}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
+        ctx.fillStyle = "rgba(210,218,228,0.72)";
+        ctx.fillText(`ЦИЛ. ${i + 1}`, px, v.oy - 413 * v.s);
+      }
+
+      if (showLabels) {
+        const w0 = webExtents(theta);
+        const pts = [
+          { n: 1, x: mainX(Math.min(2, n)), y: 0 },
+          { n: 2, x: mainX(0) + 21, y: (w0.cwTop + w0.cwBot) / 2 },
+          { n: 3, x: mainX(0) + 44, y: E.r * Math.cos(theta) },
+          { n: 4, x: cylX(0), y: (E.r * Math.cos(theta) + wristY(theta, 0)) / 2 },
+          { n: 5, x: cylX(Math.min(n - 1, 1)), y: wristY(theta, Math.min(n - 1, 1)) + 28 },
+          { n: 6, x: cylX(0) + 22, y: 248 },
+          { n: 7, x: -43, y: 170 },
+          { n: 8, x: xEnd + 28, y: 92 },
+        ];
+        const rr = Math.max(6.5, Math.min(9.5, 9.5 * v.s));
+        ctx.font = `700 ${rr * 1.15}px monospace`;
+        for (const p of pts) {
+          const px = v.ox + p.x * v.s;
+          const py = v.oy - p.y * v.s;
+          ctx.beginPath();
+          ctx.arc(px, py, rr, 0, TAU);
+          ctx.fillStyle = "rgba(14,17,22,0.88)";
+          ctx.fill();
+          ctx.strokeStyle = "#ff9a4d";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.fillStyle = "#ffd9b8";
+          ctx.fillText(String(p.n), px, py + 0.5);
+        }
+      }
+    }
+
+    // ───────────────────────── вид спереди (поперечный разрез для I / B / V / VR / W) ─────────────────────────
+    function drawFrontView(canvas) {
+      const wrap = canvas.parentElement;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      const banks = curSpec.bankAngles;
+      const isBoxer = curSpec.scheme === "B";
+      const bound = isBoxer ? 265 : banks.length > 1 ? 255 : 195;
+      const s = Math.min(w / (bound * 2), h / (isBoxer ? 240 : 380));
+      const ox = w / 2;
+      const oy = isBoxer ? h / 2 : h * 0.72;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w * dpr, h * dpr);
+      ctx.setTransform(s * dpr, 0, 0, -s * dpr, ox * dpr, oy * dpr);
+
+      const th = sim.theta;
+      const thetaDeg = (th / DEG) % 720;
+
+      // Рисуем каждый ряд цилиндров под реальным углом развала
+      banks.forEach((bDeg, bi) => {
+        const bRad = bDeg * DEG;
+        const a = th - bRad + (isBoxer && bi === 1 ? Math.PI : 0);
+        const pz = E.r * Math.sin(a);
+        const py = E.r * Math.cos(a);
+        const P = py + Math.sqrt(E.rod * E.rod - pz * pz);
+        const phase = cyclePhase(thetaDeg, bi);
+        const st = strokeIndex(phase);
+
+        ctx.save();
+        ctx.rotate(-bRad);
+
+        // Гильза и стенки блока
+        ctx.fillStyle = C.bore;
+        ctx.fillRect(-40.5, 88, 81, 143);
+        ctx.fillStyle = C.blockBase;
+        ctx.fillRect(-49, 88, 8.5, 132);
+        ctx.fillRect(40.5, 88, 8.5, 132);
+        ctx.fillStyle = C.headBase;
+        ctx.fillRect(-49, 221.5, 98, 20);
+        ctx.fillStyle = C.bore;
+        ctx.fillRect(-39, 221, 78, 10.5);
+
+        // Газ внутри цилиндра
+        ctx.globalAlpha = st === 0 && sim.firing ? 0.8 : 0.36;
+        ctx.fillStyle = STROKE_COLORS[st];
+        ctx.fillRect(-40.5, P + E.compH, 81, 231.5 - P - E.compH);
+        ctx.globalAlpha = 1;
+
+        // Шатун
+        const ang = Math.atan2(-pz, P - py);
+        ctx.save();
+        ctx.translate(pz, py);
+        ctx.rotate(-ang);
+        ctx.fillStyle = "#b09c74";
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-11, 16);
+        ctx.lineTo(11, 16);
+        ctx.lineTo(7.5, E.rod - 8);
+        ctx.lineTo(-7.5, E.rod - 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, E.rod, 14, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+
+        // Поршень
+        ctx.fillStyle = C.pistonCut;
+        ctx.beginPath();
+        ctx.roundRect(-40.2, P - 28, 80.4, 28 + E.compH, 3);
+        ctx.fill();
+        ctx.fillStyle = "#1d2126";
+        for (const y of [P + 27.4, P + 22.6, P + 16.4]) ctx.fillRect(-40.4, y, 80.8, 2);
+        ctx.fillStyle = "#e6ebf0";
+        ctx.beginPath();
+        ctx.arc(0, P, 10, 0, TAU);
+        ctx.fill();
+
+        ctx.restore();
+      });
+
+      // Траектория кривошипа и противовес
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, E.r, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.save();
+      ctx.transform(Math.sin(th), Math.cos(th), Math.cos(th), -Math.sin(th), 0, 0);
+      ctx.fillStyle = "#566070";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, E.cwR, Math.PI - E.cwHalf, Math.PI + E.cwHalf);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#77818d";
+      ctx.beginPath();
+      ctx.arc(0, 0, E.hubR, 0, TAU);
+      ctx.arc(E.r, 0, E.pinLobeR, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+
+      // Коренная шейка
+      ctx.fillStyle = "#cfd6dd";
+      ctx.beginPath();
+      ctx.arc(0, 0, E.mainR, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "#39414a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.5, 0, TAU);
+      ctx.fill();
+    }
+
+    // ───────────────────────── Web Audio звук ─────────────────────────
+    let audioCtx = null, osc = null, sub = null, gain = null, soundOn = false;
+    function toggleSound() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.value = 340;
+        gain = audioCtx.createGain();
+        gain.gain.value = 0;
+        osc = audioCtx.createOscillator();
+        osc.type = "sawtooth";
+        sub = audioCtx.createOscillator();
+        sub.type = "triangle";
+        osc.connect(filt);
+        sub.connect(filt);
+        filt.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        sub.start();
+      }
+      soundOn = !soundOn;
+      if (soundOn && audioCtx.state === "suspended") audioCtx.resume();
+      document.getElementById("btnSound").classList.toggle("active", soundOn);
+    }
+
+    // ───────────────────────── UI и цикл анимации ─────────────────────────
+    const strip = document.getElementById("engineStrip");
+    ENGINE_SPECS.forEach((spec) => {
+      const b = document.createElement("button");
+      b.className = "eng-pill" + (spec.id === curSpec.id ? " active" : "");
+      b.textContent = spec.id;
+      b.onclick = () => selectEngine(spec.id);
+      strip.appendChild(b);
+    });
+
+    function selectEngine(id) {
+      curSpec = ENGINE_SPECS.find((e) => e.id === id) || curSpec;
+      Array.from(strip.children).forEach((el) => el.classList.toggle("active", el.textContent === curSpec.id));
+      const fo = curSpec.fireOrder.join("-");
+      document.getElementById("specMeta").textContent = `${curSpec.id} · ${curSpec.cyl} цил${curSpec.vAngle ? ` · ${curSpec.vAngle}°` : ""} · ${fo}`;
+      document.getElementById("firingInfo").textContent = `Порядок: ${fo}`;
+      resizeAndDrawStatic();
+    }
+
+    function resizeAndDrawStatic() {
+      const wrap = document.getElementById("sideWrap");
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      [sideStatic, sideDyn].forEach((c) => {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+      });
+      sideView = makeSideView(w, h, dpr);
+      drawSideStatic(sideStatic.getContext("2d"), sideView);
+    }
+
+    const throttleEl = document.getElementById("throttle");
+    const throttleVal = document.getElementById("throttleVal");
+    throttleEl.oninput = () => (throttleVal.textContent = `${throttleEl.value}%`);
+
+    document.getElementById("btnLabels").onclick = (e) => {
+      showLabels = !showLabels;
+      e.target.classList.toggle("active", showLabels);
+    };
+    document.getElementById("btnIgnition").onclick = (e) => {
+      sim.ignition = !sim.ignition;
+      e.target.classList.toggle("active", sim.ignition);
+    };
+    document.getElementById("btnSound").onclick = toggleSound;
+    document.querySelectorAll("[data-speed]").forEach((btn) => {
+      btn.onclick = () => {
+        speedMult = parseFloat(btn.dataset.speed);
+        document.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("active", b === btn));
+      };
+    });
+    document.getElementById("btnStep").onclick = () => {
+      speedMult = 0;
+      document.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("active", b.dataset.speed === "0"));
+      sim.theta = mod(sim.theta + DEG, TAU * 2);
+    };
+
+    window.addEventListener("resize", resizeAndDrawStatic);
+    selectEngine("I4");
+
+    const rpmEl = document.getElementById("rpmVal");
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const pedal = parseFloat(throttleEl.value) / 100;
+      stepSim(pedal, dt);
+      if (speedMult > 0) {
+        sim.theta = mod(sim.theta + sim.omega * dt * speedMult, TAU * 2);
+      }
+      spawnOilDrops(sideView.xEnd, rpmOf(), sim.theta);
+      updateParticles(dt * (speedMult === 0 ? 0 : 1));
+
+      if (soundOn && audioCtx) {
+        const rpm = rpmOf();
+        const firesPerSec = (rpm / 120) * curSpec.cyl;
+        osc.frequency.setTargetAtTime(Math.max(20, firesPerSec), audioCtx.currentTime, 0.04);
+        sub.frequency.setTargetAtTime(Math.max(15, firesPerSec * 0.5), audioCtx.currentTime, 0.04);
+        gain.gain.setTargetAtTime(sim.firing ? 0.06 + sim.load * 0.08 : 0.015, audioCtx.currentTime, 0.05);
+      }
+
+      rpmEl.textContent = Math.round(rpmOf());
+      drawSideDynamic(sideDyn.getContext("2d"), sideView);
+      drawFrontView(frontCanvas);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
