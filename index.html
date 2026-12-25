@@ -4100,11 +4100,13 @@
         else if (p >= Math.PI * 2 && p < Math.PI * 3) { stName = 'INT'; stCol = '#38bdf8'; }
         else if (p >= Math.PI * 3) { stName = 'CMP'; stCol = '#f59e0b'; }
 
+        const sideView = !!opts.sideView;
         const sinA = Math.sin(p);
         const cosA = Math.cos(p);
-        const pinX = r * sinA;
+        const pinZ = r * sinA;
+        const pinX = sideView ? 0 : pinZ;
         const pinY = -r * cosA;
-        const wristY = -(r * cosA + Math.sqrt(Math.max(1, L * L - pinX * pinX)));
+        const wristY = -(r * cosA + Math.sqrt(Math.max(1, L * L - pinZ * pinZ)));
 
         const topY = -(L + r + bore * 0.44);
         const pH = bore * 0.54;
@@ -6256,7 +6258,7 @@
             const off = (i * Math.PI * 4) / N;
             ctx.save();
             ctx.translate(cylCenters[i], cy);
-            drawCylinderUnit(ctx, bore, stroke, rod, R.theta + off, !!S.opt.labels, 0, { hideCw: true });
+            drawCylinderUnit(ctx, bore, stroke, rod, R.theta + off, !!S.opt.labels, 0, { hideCw: true, sideView: true });
             ctx.restore();
           }
 
@@ -7349,6 +7351,10 @@
             ${window.__pwaPrompt ? `<button class="btn" data-act="install">${L.installApp}</button>` : ''}
           </div>
           <div class="card card-row">
+            <div class="grow"><h3>${S.opt.lang === 'ru' ? 'Открыть все двигатели' : 'Unlock all engines'}</h3><p>${S.opt.lang === 'ru' ? 'Требуется PIN-код' : 'PIN code required'}</p></div>
+            <button class="btn" data-act="unlockAll">${S.opt.lang === 'ru' ? 'Открыть' : 'Unlock'}</button>
+          </div>
+          <div class="card card-row">
             <div class="grow"><h3>${L.resetTitle}</h3><p>${L.resetSub}</p></div>
             <button class="btn danger" data-act="reset">${R.resetArm ? L.resetConfirm : L.resetBtn}</button>
           </div>
@@ -7629,6 +7635,19 @@
           return;
         }
         if (k === 'tog') { S.opt[a] = S.opt[a] ? 0 : 1; applyLang(); renderOpts(); save(); return; }
+        if (k === 'unlockAll') {
+          const pin = prompt(S.opt.lang === 'ru' ? 'Введите PIN-код:' : 'Enter PIN code:');
+          if (pin === null) return;
+          if (pin.trim() === '2017') {
+            for (let i = 0; i < ENGINES.length; i++) if (!S.own.includes(i)) S.own.push(i);
+            save();
+            renderOpts();
+            say(S.opt.lang === 'ru' ? 'Все двигатели открыты!' : 'All engines unlocked!');
+          } else {
+            say(S.opt.lang === 'ru' ? 'Неверный PIN-код' : 'Invalid PIN code');
+          }
+          return;
+        }
         if (k === 'reset') {
           if (!R.resetArm) { R.resetArm = 1; renderOpts(); return; }
           S = DEF_SAVE(); R.mode = 'off'; R.rpm = 0; R.v = 0; R.gear = 0; R.boost = 0; R.resetArm = 0;
