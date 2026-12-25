@@ -5338,29 +5338,6 @@
         ctx.fillText(tr('tapToSkip'), w / 2, h - 10);
       }
 
-      // Visible Clutch Pack Assembly mounted on the flywheel
-      function drawClutchPack(ctx, cx, cy, r, lvl) {
-        const colors = ['#64748b', '#3b82f6', '#eab308', '#ef4444', '#1e293b'];
-        const ringCol = colors[Math.min(4, lvl)];
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(R.theta * (R.clutchSlip > 0.05 ? 0.85 : 1));
-        ctx.strokeStyle = ringCol;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.stroke();
-        if (lvl >= 3) {
-          // 3-puck ceramic / twin-disc carbon pads
-          ctx.fillStyle = lvl === 4 ? '#f59e0b' : '#fca5a5';
-          for (let i = 0; i < (lvl === 4 ? 6 : 3); i++) {
-            const a = (i * Math.PI * 2) / (lvl === 4 ? 6 : 3);
-            ctx.beginPath();
-            ctx.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, Math.max(2, r * 0.16), 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        ctx.restore();
-      }
-
       let gridCache = null, gridW = 0, gridH = 0;
       function drawCachedGrid(ctx, w, h) {
         if (!gridCache || gridW !== w || gridH !== h) {
@@ -5541,37 +5518,237 @@
         }
       }
 
-      // Draw a clean shared-crankshaft counterweight & main journal assembly
+      // Shared-crankshaft counterweight & main journal assembly (front cutaway for V / VR / W / B)
       function drawSharedCrank(ctx, cx, cy, r, angle) {
         const crankCol = matOf('crank').color;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle);
-        const cwGrad = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 1.45);
-        cwGrad.addColorStop(0, S.mats.crank === 'cast' ? '#64748b' : crankCol);
-        cwGrad.addColorStop(0.7, '#1e293b');
-        cwGrad.addColorStop(1, '#0f172a');
-        ctx.fillStyle = cwGrad;
+        const cwG = ctx.createRadialGradient(0, 0, r * 0.14, 0, 0, r * 1.48);
+        cwG.addColorStop(0, S.mats.crank === 'cast' ? '#64748b' : crankCol);
+        cwG.addColorStop(0.68, '#1e293b');
+        cwG.addColorStop(1, '#0b1120');
+        ctx.fillStyle = cwG;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 1.42, 0.35, Math.PI - 0.35);
-        ctx.lineTo(0, 0);
+        ctx.arc(0, 0, r * 1.44, 0.3, Math.PI - 0.3);
+        ctx.lineTo(0, -r * 0.18);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = 'rgba(203, 213, 225, 0.32)';
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        // Crank throw arm + crankpin highlight
+        ctx.strokeStyle = 'rgba(203,213,225,0.34)'; ctx.lineWidth = 1.1; ctx.stroke();
+        // Crank throw arm + forged lightening slot + crankpin oil hole
         ctx.fillStyle = '#334155';
-        ctx.fillRect(-r * 0.28, -r * 1.1, r * 0.56, r * 1.1);
+        ctx.beginPath(); ctx.roundRect(-r * 0.27, -r * 1.12, r * 0.54, r * 1.12, r * 0.12); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(-r * 0.1, -r * 0.72, r * 0.2, r * 0.42, r * 0.08); ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.arc(0, -r, Math.max(2.2, r * 0.16), 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-
-        // Main journal bearing cap
+        // Main journal bearing shell (copper-bronze insert + steel cap + oil gallery)
         ctx.fillStyle = '#d97706';
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(5.5, r * 0.42), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#94a3b8';
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(3.8, r * 0.3), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#0f172a';
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.8, r * 0.14), 0, Math.PI * 2); ctx.fill();
+      }
+
+      // True Side-Cutaway Crankshaft: N+1 main journals, bearing caps, crank webs & counterweights
+      function drawSideCrankshaft(ctx, centers, cy, rCrank, bore, theta, crankCol) {
+        if (!centers.length) return;
+        const N = centers.length;
+        const step = N > 1 ? centers[1] - centers[0] : bore * 1.9;
+        const jR = Math.max(4.8, bore * 0.13);
+        const pinR = Math.max(3.6, bore * 0.105);
+        const webW = Math.max(4.5, bore * 0.11);
+        const leftSnout = centers[0] - step * 0.56;
+        const rightFlange = centers[N - 1] + step * 0.56;
+
+        // Continuous center main-axis shaft behind crank webs (machined steel gradient)
+        const sg = ctx.createLinearGradient(0, cy - jR, 0, cy + jR);
+        sg.addColorStop(0, '#475569'); sg.addColorStop(0.35, '#e2e8f0');
+        sg.addColorStop(0.7, crankCol); sg.addColorStop(1, '#1e293b');
+        ctx.fillStyle = sg;
+        ctx.fillRect(leftSnout, cy - jR * 0.86, rightFlange - leftSnout, jR * 1.72);
+
+        // N+1 Main Bearing Journals with bronze shells & bolted main caps
+        for (let i = 0; i <= N; i++) {
+          const jx = N === 1
+            ? (i === 0 ? centers[0] - bore * 0.52 : centers[0] + bore * 0.52)
+            : centers[0] - step * 0.5 + i * step;
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(jx - 4.5, cy + jR * 0.55, 9, jR * 1.25);
+          ctx.fillStyle = '#d97706';
+          ctx.fillRect(jx - 4, cy - jR * 1.05, 8, jR * 2.1);
+          ctx.fillStyle = sg;
+          ctx.fillRect(jx - 3.2, cy - jR * 0.96, 6.4, jR * 1.92);
+          drawHexBolt(ctx, jx, cy + jR * 1.45, 1.5, '#cbd5e1');
+        }
+
+        // Per-cylinder crank webs (counterweights) & eccentric crankpin at exact firing phase
+        for (let i = 0; i < N; i++) {
+          const cx = centers[i];
+          const phi = theta + (i * Math.PI * 4) / N;
+          const pinY = cy - Math.cos(phi) * rCrank;
+          const cwY = cy + Math.cos(phi) * rCrank * 1.08;
+          const depthScale = 0.7 + 0.3 * Math.sin(phi);
+          const halfPinW = Math.max(5.5, bore * 0.17);
+          // Forged crank webs flanking the crankpin
+          for (const s of [-1, 1]) {
+            const wx = cx + s * (halfPinW + webW * 0.5) - webW * 0.5;
+            const yTop = Math.min(pinY - pinR, cwY - pinR * 1.25);
+            const yBot = Math.max(pinY + pinR, cwY + pinR * 1.25);
+            ctx.fillStyle = depthScale > 0.7 ? '#475569' : '#334155';
+            ctx.beginPath(); ctx.roundRect(wx, yTop, webW, yBot - yTop, 2.2); ctx.fill();
+            ctx.strokeStyle = 'rgba(226,232,240,0.28)'; ctx.lineWidth = 0.8; ctx.stroke();
+            // Counterweight lobe opposite the pin
+            ctx.fillStyle = crankCol;
+            ctx.beginPath(); ctx.roundRect(wx - 0.8, cwY - pinR * 1.15, webW + 1.6, pinR * 2.3, 2.8); ctx.fill();
+          }
+          // Eccentric crankpin journal between the two webs
+          const pg = ctx.createLinearGradient(0, pinY - pinR, 0, pinY + pinR);
+          pg.addColorStop(0, '#94a3b8'); pg.addColorStop(0.4, '#f8fafc'); pg.addColorStop(1, '#1e293b');
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.roundRect(cx - halfPinW, pinY - pinR * 0.85, halfPinW * 2, pinR * 1.7, 2); ctx.fill();
+          // Oil gallery hole
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(cx, pinY, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // True Side-Cutaway Flywheel + Starter Ring Gear + Clutch Pack & Pressure Plate
+      function drawSideFlywheel(ctx, fx, cy, fwR, theta, flyCol, clutchLvl) {
+        const halfH = fwR * 1.42;
+        const clColors = ['#64748b', '#3b82f6', '#eab308', '#ef4444', '#a855f7'];
+        const clCol = clColors[Math.min(4, clutchLvl || 0)];
+
+        // Crankshaft rear mounting flange + bolts
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(fx - 7, cy - fwR * 0.42, 7, fwR * 0.84);
+        drawHexBolt(ctx, fx - 3.5, cy - fwR * 0.25, 1.5, '#e2e8f0');
+        drawHexBolt(ctx, fx - 3.5, cy + fwR * 0.25, 1.5, '#e2e8f0');
+
+        // Stepped flywheel disc body (side profile)
+        const fg = ctx.createLinearGradient(0, cy - halfH, 0, cy + halfH);
+        fg.addColorStop(0, '#1e293b'); fg.addColorStop(0.28, flyCol);
+        fg.addColorStop(0.5, '#f8fafc'); fg.addColorStop(0.72, flyCol); fg.addColorStop(1, '#0f172a');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.roundRect(fx, cy - halfH, 11, halfH * 2, 2.5); ctx.fill();
+        ctx.strokeStyle = 'rgba(226,232,240,0.4)'; ctx.lineWidth = 0.9; ctx.stroke();
+
+        // Machined friction face + recessed center web
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(fx + 9.5, cy - halfH * 0.82, 2.2, halfH * 1.64);
+        ctx.fillStyle = 'rgba(15,23,42,0.55)';
+        ctx.fillRect(fx + 2, cy - halfH * 0.52, 6, halfH * 1.04);
+
+        // Animated starter ring gear teeth on outer rim (scrolls vertically with theta!)
+        const toothStep = 5.5;
+        const shift = ((theta * fwR * 0.6) % toothStep + toothStep) % toothStep;
+        ctx.fillStyle = '#cbd5e1';
+        for (let y = cy - halfH + shift - 2; y < cy + halfH; y += toothStep) {
+          ctx.fillRect(fx + 1.5, Math.max(cy - halfH, y), 7, 2.2);
+        }
+
+        // Clutch disc (friction linings + sprung hub) & diaphragm pressure plate
+        const slipOff = R.clutchSlip > 0.05 ? 2.8 : 0;
+        const discX = fx + 12.2 + slipOff;
+        ctx.fillStyle = clCol;
+        ctx.fillRect(discX, cy - halfH * 0.72, 3.8, halfH * 1.44);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(discX + 1.1, cy - halfH * 0.42, 1.6, halfH * 0.84);
+        // Pressure plate cover & bellhousing lip
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(fx + 11, cy - halfH * 0.88);
+        ctx.lineTo(discX + 8.5, cy - halfH * 0.78);
+        ctx.lineTo(discX + 8.5, cy + halfH * 0.78);
+        ctx.lineTo(fx + 11, cy + halfH * 0.88);
+        ctx.stroke();
+        // Output input-shaft spline stub
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(discX + 3.8, cy - 3.6, 10, 7.2);
+        ctx.strokeStyle = 'rgba(226,232,240,0.35)'; ctx.lineWidth = 0.8;
+        ctx.strokeRect(discX + 3.8, cy - 3.6, 10, 7.2);
+      }
+
+      // True Side-Cutaway Timing Drive (ГРМ): crank pulley, cam sprockets, tensioner, idler & animated belt
+      function drawSideTimingDrive(ctx, tx, cy, camY, bore, theta, camCol) {
+        const crankSpR = Math.max(9, bore * 0.25);
+        const camSpR = Math.max(10.5, bore * 0.28);
+        const beltW = Math.max(4, bore * 0.1);
+        const beltX = tx - 7;
+        const wpY = cy - (cy - camY) * 0.42;
+
+        // Translucent timing cover housing outline
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(beltX - 8, camY - camSpR - 5, 22, (cy + crankSpR + 5) - (camY - camSpR - 5), 10);
+        ctx.stroke();
+
+        // Continuous toothed timing belt loop (2:1 cam-to-crank ratio)
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = beltW + 2;
+        ctx.beginPath();
+        ctx.roundRect(beltX - beltW * 0.5, camY - camSpR + 2, 11, (cy + crankSpR - 2) - (camY - camSpR + 2), 5.5);
+        ctx.stroke();
+        ctx.save();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3.5]);
+        ctx.lineDashOffset = -(theta * 6.5) % 6.5;
+        ctx.beginPath();
+        ctx.roundRect(beltX - beltW * 0.5, camY - camSpR + 2, 11, (cy + crankSpR - 2) - (camY - camSpR + 2), 5.5);
+        ctx.stroke();
+        ctx.restore();
+
+        // Side-profile crank harmonic balancer pulley & inner timing sprocket
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(beltX - 6.5, cy - crankSpR * 1.12, 5.5, crankSpR * 2.24);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(beltX - 1, cy - crankSpR, 8, crankSpR * 2);
+        // Side-profile water pump & tensioner pulleys
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(beltX + 5.5, wpY - 6, 4.5, 12);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(beltX - 5.5, wpY + 8, 4.2, 8.5);
+        // Upper anodized DOHC cam pulley (side cutaway + rotating tooth tick markers)
+        ctx.fillStyle = camCol;
+        ctx.beginPath(); ctx.roundRect(beltX - 2, camY - camSpR, 10, camSpR * 2, 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.8; ctx.stroke();
+        const camShift = (((theta * 0.5) * camSpR * 0.8) % 5 + 5) % 5;
+        ctx.fillStyle = '#0f172a';
+        for (let y = camY - camSpR + camShift; y < camY + camSpR - 1; y += 5) {
+          ctx.fillRect(beltX - 1, y, 8, 1.5);
+        }
+        drawHexBolt(ctx, beltX - 6.5, cy, 2, '#e2e8f0');
+        drawHexBolt(ctx, beltX + 3, camY, 2, '#e2e8f0');
+      }
+
+      // Cast/stamped Oil Pan (sump) with oil shimmer & submerged pickup tube + strainer
+      function drawInlineOilPan(ctx, x, w, topY, bore) {
+        const panH = Math.max(20, bore * 0.46);
+        const og = ctx.createLinearGradient(0, topY, 0, topY + panH);
+        og.addColorStop(0, 'rgba(30,41,59,0.72)'); og.addColorStop(1, 'rgba(15,23,42,0.92)');
+        ctx.fillStyle = og;
+        ctx.beginPath();
+        ctx.moveTo(x - 6, topY);
+        ctx.lineTo(x + w + 6, topY);
+        ctx.lineTo(x + w - 2, topY + panH - 6);
+        ctx.lineTo(x + w - 12, topY + panH);
+        ctx.lineTo(x + 12, topY + panH);
+        ctx.lineTo(x + 2, topY + panH - 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148,163,184,0.38)'; ctx.lineWidth = 1.4; ctx.stroke();
+        // Oil level inside sump
+        const oilY = topY + panH * 0.46;
+        ctx.fillStyle = 'rgba(217,119,6,0.38)';
+        ctx.fillRect(x + 7, oilY, w - 14, topY + panH - oilY - 2);
+        // Oil pump pickup tube + strainer screen
+        const px = x + w * 0.52;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(px - 10, topY - 4); ctx.lineTo(px, topY + panH - 7); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.roundRect(px - 8, topY + panH - 9, 16, 4.5, 2); ctx.fill();
+        // Drain plug bolt
+        drawHexBolt(ctx, x + w * 0.82, topY + panH - 1, 2.2, '#f59e0b');
       }
 
       function drawEngine() {
@@ -5886,13 +6063,11 @@
             drawHexBolt(ctx, startX + bi * stepX, covY + bore * 0.17, 2.0, '#e2e8f0');
           }
 
-          // Side timing sprocket & flywheel
+          // True side-cutaway crankshaft journal, timing drive (ГРМ) & flywheel/clutch
           drawSharedCrank(ctx, centerX, crankY, rCrank * 0.85, R.theta);
-          drawSprocket(ctx, startX - bore * 0.85, crankY, Math.max(9, bore * 0.25), R.theta, '#94a3b8');
-          drawSprocket(ctx, startX - bore * 0.85, blkTopY + 2, Math.max(9.5, bore * 0.26), R.theta * 0.5, camCol);
-          const fwR = Math.max(12, bore * 0.34);
-          drawSprocket(ctx, startX + spanX + bore * 0.85, crankY, fwR, R.theta, matOf('fly').color);
-          drawClutchPack(ctx, startX + spanX + bore * 0.85, crankY, fwR, S.u.clutch || 0);
+          drawSideTimingDrive(ctx, startX - bore * 0.72, crankY, blkTopY + 2, bore, R.theta, camCol);
+          const fwR = Math.max(13, bore * 0.36);
+          drawSideFlywheel(ctx, startX + spanX + bore * 0.74, crankY, fwR, R.theta, matOf('fly').color, S.u.clutch || 0);
 
           ctx.font = '800 10.5px -apple-system, sans-serif';
           ctx.fillStyle = 'rgba(216, 180, 254, 0.85)';
@@ -6068,31 +6243,20 @@
           drawHexBolt(ctx, casingX - 2, botY - 12, 2.4, '#cbd5e1');
           drawHexBolt(ctx, casingX + casingW + 2, botY - 12, 2.4, '#cbd5e1');
 
-          // Machined Crankshaft axis rail
-          ctx.strokeStyle = 'rgba(148,163,184,0.36)';
-          ctx.lineWidth = Math.max(4.5, bore * 0.16);
-          ctx.beginPath(); ctx.moveTo(leftX, cy); ctx.lineTo(rightX, cy); ctx.stroke();
+          // Cast/stamped Oil Pan (sump) with oil shimmer & pickup tube + strainer
+          drawInlineOilPan(ctx, casingX + 2, casingW - 4, botY, bore);
 
-          // Ribbed timing belt with animated tooth markers (2:1 ratio)
-          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4.5;
-          ctx.beginPath();
-          ctx.moveTo(leftX - 8, cy); ctx.lineTo(leftX - 10, camY);
-          ctx.moveTo(leftX + 8, cy); ctx.lineTo(leftX + 10, camY);
-          ctx.stroke();
-          ctx.save();
-          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 4]);
-          ctx.lineDashOffset = -(R.theta * 3) % 7;
-          ctx.beginPath(); ctx.moveTo(leftX - 8, cy); ctx.lineTo(leftX - 10, camY); ctx.stroke();
-          ctx.lineDashOffset = (R.theta * 3) % 7;
-          ctx.beginPath(); ctx.moveTo(leftX + 8, cy); ctx.lineTo(leftX + 10, camY); ctx.stroke();
-          ctx.restore();
+          // Full Side-Cutaway Crankshaft: N+1 main journals, bearing caps, webs, counterweights & crankpins
+          const cylCenters = [];
+          for (let i = 0; i < N; i++) cylCenters.push(N === 1 ? w / 2 : startX + step * (i + 0.5));
+          drawSideCrankshaft(ctx, cylCenters, cy, stroke * 0.5, bore, R.theta, matOf('crank').color);
 
+          // Cylinder assemblies (hiding individual face-on counterweight discs so true side crankshaft shines!)
           for (let i = 0; i < N; i++) {
-            const cx = N === 1 ? w / 2 : startX + step * (i + 0.5);
             const off = (i * Math.PI * 4) / N;
             ctx.save();
-            ctx.translate(cx, cy);
-            drawCylinderUnit(ctx, bore, stroke, rod, R.theta + off, !!S.opt.labels, 0);
+            ctx.translate(cylCenters[i], cy);
+            drawCylinderUnit(ctx, bore, stroke, rod, R.theta + off, !!S.opt.labels, 0, { hideCw: true });
             ctx.restore();
           }
 
@@ -6229,13 +6393,10 @@
             }
           });
 
-          drawSprocket(ctx, leftX, cy, Math.max(9.5, bore * 0.25), R.theta, '#94a3b8');
-          // Adjustable anodized cam pulley changes color with S.u.cam!
-          drawSprocket(ctx, leftX, camY, Math.max(10.5, bore * 0.28), R.theta * 0.5, camCol);
-          // Flywheel (material colored!) + visible Clutch Pack Assembly!
-          const fwR = Math.max(13, bore * 0.36);
-          drawSprocket(ctx, rightX, cy, fwR, R.theta, matOf('fly').color);
-          drawClutchPack(ctx, rightX, cy, fwR, S.u.clutch || 0);
+          // True Side-Cutaway Timing Drive (ГРМ) on the front snout + Flywheel/Clutch on the rear flange
+          drawSideTimingDrive(ctx, leftX, cy, camY, bore, R.theta, camCol);
+          const fwR = Math.max(14, bore * 0.38);
+          drawSideFlywheel(ctx, rightX, cy, fwR, R.theta, matOf('fly').color, S.u.clutch || 0);
           drawBlockCracks(ctx, w * 0.5, (casingY + botY) * 0.5, Math.max(120, casingW * 0.85), Math.max(90, (botY - casingY) * 0.85), S.blownCause === 'overboost');
         }
 
